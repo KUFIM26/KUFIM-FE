@@ -421,3 +421,37 @@ test('an ended festival stays readable but closes new waiting and reports', asyn
   await page.getByRole('link', { name: '홈으로 가기' }).click()
   await expect(page).toHaveURL(F)
 })
+
+test('a light key colour turns text on it and brand-coloured text black, and tints the background', async ({
+  page,
+}) => {
+  await mockApi(page, { festival: { primaryColor: '#ffe066' } })
+  await page.goto(F)
+  await expect(page.getByRole('heading', { name: '서버 축제' })).toBeVisible()
+  const value = (name: string) =>
+    page.evaluate(
+      (n) => document.documentElement.style.getPropertyValue(n).trim().toLowerCase(),
+      name,
+    )
+  expect(await value('--color-on-brand')).toBe('#111111')
+  expect(await value('--color-brand-ink')).toBe('#111111')
+  // 배경은 주색 쪽으로 물든 아주 옅은 색이다.
+  expect(await value('--color-canvas')).toBe('#fffdf4')
+  const slogan = page.getByRole('heading', { name: '서버 슬로건' })
+  expect(await slogan.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(17, 17, 17)')
+})
+
+test('a dark key colour keeps white text on it and uses the colour itself for brand text', async ({
+  page,
+}) => {
+  await mockApi(page, { festival: { primaryColor: '#1d4ed8' } })
+  await page.goto(F)
+  const slogan = page.getByRole('heading', { name: '서버 슬로건' })
+  await expect(slogan).toBeVisible()
+  expect(await slogan.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 255, 255)')
+  expect(
+    await page.evaluate(() =>
+      document.documentElement.style.getPropertyValue('--color-brand-ink').trim(),
+    ),
+  ).toBe('#1d4ed8')
+})

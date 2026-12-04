@@ -101,7 +101,7 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
               <p className="mt-1 text-xs font-medium text-[#6b6b6b]">안녕하세요.</p>
             </div>
             <button
-              className="ml-auto shrink-0 rounded-full bg-[var(--brand-strong,#1d8a45)] px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="ml-auto shrink-0 rounded-full bg-[var(--brand-strong,#1d8a45)] on-brand px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
               disabled={action.pending}
               onClick={() => void action.run(auth.logout)}
             >
@@ -114,7 +114,7 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
           {logo ? (
             <img src={logo} alt="" className="size-10 shrink-0 rounded-xl object-cover" />
           ) : (
-            <div className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--brand-strong,#1c8944)] text-xs font-bold text-white">
+            <div className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--brand-strong,#1c8944)] on-brand text-xs font-bold text-white">
               <span>KU</span>
               <span>FIM</span>
             </div>

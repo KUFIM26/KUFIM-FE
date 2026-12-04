@@ -53,7 +53,7 @@ export default function HomePage() {
           />
         )}
         <section
-          className="green-gradient flex flex-col gap-2 rounded-xl bg-cover bg-center p-3.5 shadow-card"
+          className={`green-gradient flex flex-col gap-2 rounded-xl bg-cover bg-center p-3.5 shadow-card ${festival.heroImageUrl ? 'on-photo' : ''}`}
           style={
             festival.heroImageUrl
               ? {
@@ -112,7 +112,7 @@ export default function HomePage() {
         <section className="flex flex-col gap-2">
           <SectionTitle>{t('home.nowPlaying')}</SectionTitle>
           {currentPerformances.length ? (
-            currentPerformances.map((item, index) => (
+            currentPerformances.map((item) => (
               <Link
                 to={`/performances/${item.id}`}
                 className="card flex items-center justify-between gap-3 p-4"
@@ -127,7 +127,7 @@ export default function HomePage() {
                   </p>
                   {item.description && <p className="mt-1.5 text-xs">{item.description}</p>}
                 </div>
-                <Asset src={index % 2 ? a.imgVector6 : a.imgVector5} />
+                <Asset src={a.imgVector5} />
               </Link>
             ))
           ) : (

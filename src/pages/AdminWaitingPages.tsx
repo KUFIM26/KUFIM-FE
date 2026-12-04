@@ -18,6 +18,7 @@ import { useBoothApi } from '../hooks/useBoothApi'
 import { acceptingLabels } from '../apis/adapters'
 import type { AcceptingStatus, QueueItem, WaitingConfig, ApiResponse } from '../apis/type'
 import { NotFoundPage } from './UtilityPages'
+import { figmaAssets as assets } from '../data/figma-assets'
 const waitingAssets = '/assets/figma/admin-waiting'
 
 export function AdminWaitingListPage() {
@@ -75,12 +76,7 @@ export function AdminQueuePage() {
       await resource.refresh()
     })
   return (
-    <Page
-      title={booth.name}
-      back="/admin/waiting"
-      className="admin-queue-page"
-      backIcon={`${waitingAssets}/back.svg`}
-    >
+    <Page title={booth.name} back="/admin/waiting" className="admin-queue-page">
       <div className="page-pad">
         <section className="green-gradient rounded-xl p-3.5 text-white shadow-card">
           <div className="mb-2 flex items-center justify-between gap-3">
@@ -113,7 +109,7 @@ export function AdminQueuePage() {
         />
         <RequestState error={action.error} />
         {message && (
-          <p role="status" className="text-sm text-brand">
+          <p role="status" className="text-sm text-brand-ink">
             {message}
           </p>
         )}
@@ -126,7 +122,7 @@ export function AdminQueuePage() {
         </span>
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
-            <Asset src={`${waitingAssets}/list.svg`} />
+            <Asset src={assets['17:303'].imgVector4} />
             대기 명단
           </h2>
           {queue && !items.length && <EmptyState>현재 대기 중인 팀이 없어요.</EmptyState>}
@@ -303,16 +299,11 @@ function SettingsForm({
     })
   }
   return (
-    <Page
-      title={name}
-      back={back}
-      className="admin-settings-page pb-28"
-      backIcon={`${waitingAssets}/back.svg`}
-    >
+    <Page title={name} back={back} className="admin-settings-page pb-28">
       <form id="settings-form" onSubmit={submit} className="page-pad">
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
-            <Asset src={`${waitingAssets}/dot.svg`} />
+            <Asset src={assets['63:178'].imgEllipse4} />
             부스 운영 현황
           </h2>
           <Card className="flex gap-2 px-3.5 py-2">
@@ -331,7 +322,7 @@ function SettingsForm({
         </section>
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
-            <Asset src={`${waitingAssets}/dot.svg`} />
+            <Asset src={assets['63:178'].imgEllipse4} />
             1명(팀)당 예상 대기 시간
           </h2>
           <Card className="flex items-center justify-center gap-2 py-2 font-bold text-base">
@@ -350,7 +341,7 @@ function SettingsForm({
         </section>
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
-            <Asset src={`${waitingAssets}/dot.svg`} />
+            <Asset src={assets['63:178'].imgEllipse4} />
             호출 후 자동 취소 소요 시간
           </h2>
           <Card className="flex items-center justify-center gap-2 py-2 font-bold text-base">
@@ -366,7 +357,7 @@ function SettingsForm({
         </section>
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
-            <Asset src={`${waitingAssets}/dot.svg`} />
+            <Asset src={assets['63:178'].imgEllipse4} />
             대기 QR 보기
           </h2>
           <RequestState loading={qr.loading} error={qr.error} retry={() => void qr.refresh()} />

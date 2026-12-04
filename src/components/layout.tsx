@@ -98,7 +98,7 @@ export function NotFoundPage({ global = false }: { global?: boolean }) {
     <Page title={t('misc.notFoundTitle')}>
       <div className="page-pad">
         <div className="card p-6 text-center">
-          <p className="text-[48px] font-bold text-brand">404</p>
+          <p className="text-[48px] font-bold text-brand-ink">404</p>
           <p className="mt-3 text-sm">{t('misc.notFoundBody')}</p>
         </div>
         <Home to="/" className="primary-button green-gradient">
@@ -221,15 +221,7 @@ export function Page({
       <main
         id="main-content"
         className={`page-surface ${nav ? 'page-with-nav' : ''} ${className}`}
-        style={
-          home
-            ? {
-                minHeight: 'calc(100dvh - 75px)',
-                backgroundImage: `url(${assets['17:303'].imgRectangle15}), linear-gradient(white, white)`,
-                backgroundSize: 'auto, 100% 1626px',
-              }
-            : undefined
-        }
+        style={home ? { minHeight: 'calc(100dvh - 75px)' } : undefined}
       >
         {children}
       </main>
@@ -259,7 +251,7 @@ export function NotificationsLayout({
       action={
         <button
           disabled={readAllDisabled}
-          className="text-xs font-bold text-brand underline disabled:opacity-50"
+          className="text-xs font-bold text-brand-ink underline disabled:opacity-50"
           onClick={onReadAll}
         >
           {t('notifications.readAll')}

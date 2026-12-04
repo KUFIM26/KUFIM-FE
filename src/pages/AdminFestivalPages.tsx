@@ -334,7 +334,7 @@ function FestivalForm({
             {primaryColor && (
               <button
                 type="button"
-                className="text-xs font-bold text-brand underline"
+                className="text-xs font-bold text-brand-ink underline"
                 onClick={() => setPrimaryColor(null)}
               >
                 기본값으로

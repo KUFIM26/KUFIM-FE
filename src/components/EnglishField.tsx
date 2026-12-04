@@ -73,7 +73,7 @@ export function EnglishField({
         <span lang="en">EN · {label}</span>
         <button
           type="button"
-          className="font-bold text-brand underline disabled:opacity-50"
+          className="font-bold text-brand-ink underline disabled:opacity-50"
           disabled={state === 'busy'}
           onClick={() => void translate(true)}
         >

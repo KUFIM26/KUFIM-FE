@@ -31,7 +31,7 @@ test('real Spring Boot session, catalog saves, QR, registration, restoration, ca
   })
   await post('/admin/map/floorplans', {
     festivalId: festival.festivalId,
-    imageUrl: '/assets/figma/53-1227-a5341.png',
+    imageUrl: '/assets/map.svg',
     width: 800,
     height: 800,
   })

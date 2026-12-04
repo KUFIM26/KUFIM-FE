@@ -42,7 +42,7 @@ export function SaveBar({
         type="submit"
         form={form}
         disabled={pending}
-        className="!bg-[var(--brand-strong,#1d8a45)] !bg-none !text-base"
+        className="!bg-[var(--brand-strong,#1d8a45)] on-brand !bg-none !text-base"
       >
         저장하기
       </Button>

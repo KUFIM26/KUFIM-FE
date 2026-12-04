@@ -102,7 +102,7 @@ export function WaitingPage() {
           !resource.error && (
             <section
               role="status"
-              className="flex h-[201px] flex-col items-center justify-center gap-[18px] rounded-xl bg-[#e8f5ee] p-3"
+              className="flex h-[201px] flex-col items-center justify-center gap-[18px] rounded-xl bg-[var(--brand-tint,#e8f5ee)] p-3"
             >
               <Asset src="/assets/figma/waiting-empty/alarm.svg" />
               <div className="flex w-full flex-col gap-2 text-center">
@@ -147,7 +147,7 @@ export function WaitingPage() {
         )}
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
-            <Asset src="/assets/figma/waiting-empty/title.svg" />
+            <Asset src={assets['17:303'].imgVector4} />
             {t('waiting.top3')}
           </h2>
           <RequestState error={popular.error} retry={() => void popular.refresh()} />
@@ -446,7 +446,7 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
               {privacyOpen && (
                 <p
                   id="privacy-details"
-                  className="rounded-lg bg-[#f0f2f0] px-3 py-2 text-xs text-muted"
+                  className="rounded-lg bg-[var(--brand-tint,#f0f2f0)] px-3 py-2 text-xs text-muted"
                 >
                   {t('waiting.privacyBody')}
                 </p>

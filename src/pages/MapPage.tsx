@@ -127,7 +127,7 @@ export default function MapPage() {
                 <EmptyState>{t('map.emptyHere')}</EmptyState>
               )}
             </div>
-            <Link to="/booths" className="mt-5 block text-center text-xs text-brand underline">
+            <Link to="/booths" className="mt-5 block text-center text-xs text-brand-ink underline">
               {t('map.allBooths')}
             </Link>
           </section>

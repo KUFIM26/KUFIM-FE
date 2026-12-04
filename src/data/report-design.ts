@@ -1,13 +1,15 @@
 import i18n from '../i18n'
 
+import { figmaAssets } from './figma-assets'
+
 const base = '/assets/figma/reports'
 export const reportAssets = {
-  back: `${base}/254-2/87cdd.svg`,
-  heading: `${base}/254-2/2db61.svg`,
+  back: figmaAssets['31:385'].imgVector,
+  heading: figmaAssets['17:303'].imgVector4,
   info: `${base}/254-2/8b81a.svg`,
   phone: `${base}/254-2/fb314.svg`,
   location: `${base}/254-2/411ab.svg`,
-  arrow: `${base}/254-2/891b6.svg`,
+  arrow: figmaAssets['94:255'].imgFrame1597881180,
   check: `${base}/254-78/6e80b.svg`,
 }
 export function reportDate(value: string) {

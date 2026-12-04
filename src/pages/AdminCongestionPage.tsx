@@ -90,12 +90,7 @@ export default function AdminCongestionPage() {
       setMessage('혼잡도를 저장했습니다.')
     })
   return (
-    <Page
-      title="혼잡도 관리"
-      back="/admin"
-      backIcon="/assets/figma/congestion/back.svg"
-      className="congestion-page pb-[108px]"
-    >
+    <Page title="혼잡도 관리" back="/admin" className="congestion-page pb-[108px]">
       <div
         className="flex gap-[30px] border-b border-[#d9d9d9] px-[31px]"
         role="group"
@@ -111,7 +106,7 @@ export default function AdminCongestionPage() {
               setSelected(stage.stageId)
               setMessage('')
             }}
-            className={`min-h-[37px] min-w-0 flex-1 border-b-2 text-[15px] font-bold ${stageId === stage.stageId ? 'border-brand text-brand' : 'border-[#d9d9d9] text-[#464646]'}`}
+            className={`min-h-[37px] min-w-0 flex-1 border-b-2 text-[15px] font-bold ${stageId === stage.stageId ? 'border-brand text-brand-ink' : 'border-[#d9d9d9] text-[#464646]'}`}
           >
             {stage.name}
           </button>
@@ -191,7 +186,7 @@ export default function AdminCongestionPage() {
           )
         })}
         <RequestState error={action.error} />
-        <p role="status" className="text-sm text-brand">
+        <p role="status" className="text-sm text-brand-ink">
           {message}
         </p>
       </div>
@@ -199,7 +194,7 @@ export default function AdminCongestionPage() {
         <Button
           disabled={action.pending || !changed.length || !!resource.error}
           onClick={save}
-          className="!min-h-12 !rounded-[13px] !bg-[var(--brand-strong,#1d8a45)] !bg-none !py-2 !text-base !font-extrabold"
+          className="!min-h-12 !rounded-[13px] !bg-[var(--brand-strong,#1d8a45)] on-brand !bg-none !py-2 !text-base !font-extrabold"
         >
           {action.pending ? '저장 중…' : '저장하기'}
         </Button>

@@ -86,7 +86,7 @@ export function Tabs({
           onClick={() => onChange(option.value)}
           className={
             underline
-              ? `flex min-h-9 flex-1 items-center justify-center border-b-2 text-base font-bold ${value === option.value ? 'border-brand text-brand' : 'border-[#d9d9d9] text-[#464646]'}`
+              ? `flex min-h-9 flex-1 items-center justify-center border-b-2 text-base font-bold ${value === option.value ? 'border-brand text-brand-ink' : 'border-[#d9d9d9] text-[#464646]'}`
               : `flex min-h-[46px] flex-1 flex-col items-center justify-center rounded-xl px-1 py-3 font-bold ${value === option.value ? 'bg-brand text-white shadow-card' : 'bg-[#e5e5e5] text-[#464646]'}`
           }
         >

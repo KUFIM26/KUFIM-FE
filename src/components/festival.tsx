@@ -64,7 +64,7 @@ export function Stats({ items }: { items: { label: string; value: string }[] }) 
           key={item.label}
           className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[13px] bg-white/20 px-1 py-2 font-bold"
         >
-          <span className="text-[8.581px] text-[#d1d1d1]">{item.label}</span>
+          <span className="text-[8.581px] text-white/80">{item.label}</span>
           <strong className="text-[17.778px] text-white">{item.value}</strong>
         </div>
       ))}
@@ -80,10 +80,10 @@ export function ScheduleList({ items, admin = false }: { items: Performance[]; a
         <Link
           to={admin ? `/admin/performances/${item.id}/edit` : `/performances/${item.id}`}
           key={item.id}
-          className={`flex min-h-[55px] items-center gap-3 border-b-[0.5px] border-[#d9d9d9]/70 px-4 py-2 last:border-0 ${item.status === 'now' ? 'bg-[#57aa5a]/15' : item.status === 'next' ? 'bg-[#ff8b3d]/15' : ''} ${item.status === 'past' ? 'text-[#d9d9d9]' : ''}`}
+          className={`flex min-h-[55px] items-center gap-3 border-b-[0.5px] border-[#d9d9d9]/70 px-4 py-2 last:border-0 ${item.status === 'now' ? 'bg-[var(--brand-soft,#57aa5a)]/15' : item.status === 'next' ? 'bg-[#ff8b3d]/15' : ''} ${item.status === 'past' ? 'text-[#d9d9d9]' : ''}`}
         >
           <span
-            className={`h-[39px] w-[3px] shrink-0 ${item.status === 'now' ? 'bg-[#57aa5a]' : item.status === 'next' ? 'bg-[#ff9955]' : 'bg-[#d9d9d9]'}`}
+            className={`h-[39px] w-[3px] shrink-0 ${item.status === 'now' ? 'bg-[var(--brand-soft,#57aa5a)] on-brand' : item.status === 'next' ? 'bg-[#ff9955]' : 'bg-[#d9d9d9]'}`}
           />
           <span className="w-[34px] shrink-0 text-center text-xs font-semibold">{item.time}</span>
           <div className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ export function ScheduleList({ items, admin = false }: { items: Performance[]; a
           </div>
           {(item.status === 'now' || item.status === 'next') && (
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${item.status === 'now' ? 'bg-[#57aa5a]' : 'bg-[#ff8b3d]'}`}
+              className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${item.status === 'now' ? 'bg-[var(--brand-soft,#57aa5a)] on-brand' : 'bg-[#ff8b3d]'}`}
             >
               {item.status.toUpperCase()}
             </span>
