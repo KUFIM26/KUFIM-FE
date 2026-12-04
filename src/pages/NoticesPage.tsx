@@ -14,6 +14,7 @@ import { EmergencyBanner } from '../components/festival'
 import { figmaAssets as assets } from '../data/figma-assets'
 import { noticeCategories } from '../data/models'
 import type { Notice } from '../data/models'
+import type { Notification } from '../apis/type'
 import { NotFoundPage } from './UtilityPages'
 import { useTranslation } from 'react-i18next'
 import { useLabel } from '../i18n/label'
@@ -145,6 +146,30 @@ const notificationDate = (value: string) => {
   return `${day}. ${time}`
 }
 
+// 서버는 알림 제목을 한국어로만 만든다. 영어 화면에서는 종류를 보고 제목을 다시 만든다.
+// 공지 알림은 공지의 영어 제목을, 신고 알림은 방문자가 쓴 신고 제목을 그대로 살린다.
+const reportTitle =
+  /^\[신고\] (.+) (처리 안내가 업데이트되었습니다|상태가 .+\(으\)로 변경되었습니다)$/
+function useNotificationTitle() {
+  const { notices } = useFestival()
+  const { t, i18n } = useTranslation()
+  return (item: Notification) => {
+    if (i18n.language !== 'en') return item.title
+    if (item.type === 'NOTICE')
+      return notices.find((notice) => notice.id === String(item.noticeId))?.title || item.title
+    if (item.type === 'WAITING_CALL') return t('notifications.waitingCall')
+    if (item.type === 'WAITING_AUTO_CANCELED') return t('notifications.waitingAutoCanceled')
+    const report = reportTitle.exec(item.title)
+    if (!report) return t('notifications.reportUpdated')
+    return t(
+      report[2].startsWith('처리') ? 'notifications.reportNote' : 'notifications.reportStatus',
+      {
+        title: report[1],
+      },
+    )
+  }
+}
+
 export function NotificationsPage() {
   const [page, setPage] = useState(0)
   const festivalId = useFestivalId()
@@ -158,6 +183,7 @@ export function NotificationsPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const label = useLabel()
+  const title = useNotificationTitle()
   return (
     <NotificationsLayout
       readAllDisabled={action.pending || !resource.data?.unreadCount}
@@ -233,7 +259,7 @@ export function NotificationsPage() {
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-sm leading-[17px] font-bold">{item.title}</h2>
+                        <h2 className="truncate text-sm leading-[17px] font-bold">{title(item)}</h2>
                         <div className="mt-1 flex items-center gap-2 text-[10px] leading-3 font-medium">
                           <time dateTime={item.createdAt}>{notificationDate(item.createdAt)}</time>
                           {unread && category && (
