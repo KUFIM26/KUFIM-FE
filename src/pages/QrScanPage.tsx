@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate as useRouterNavigate } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
+import { festivalPath } from '../router/paths'
+import { useFestivalId } from '../app/festival-context'
 import type QrScanner from 'qr-scanner'
 import { Page } from '../components/layout'
 import { Button } from '../components/ui'
@@ -18,7 +22,7 @@ function boothFromQr(value: string) {
     throw new Error(i18n.t('scan.foreign'))
   const code = /^\/w\/([^/]+)\/?$/.exec(url.pathname)
   if (code) return useBoothApi.findByCode(decodeURIComponent(code[1]))
-  const registration = /^\/waiting\/register\/([1-9]\d*)\/?$/.exec(url.pathname)
+  const registration = /^(?:\/[^/]+\/[^/]+)?\/waiting\/register\/([1-9]\d*)\/?$/.exec(url.pathname)
   if (registration && Number.isSafeInteger(Number(registration[1])))
     return useBoothApi.find(Number(registration[1]))
   throw new Error(i18n.t('scan.notWaiting'))
@@ -42,6 +46,8 @@ export default function QrScanPage() {
   const [scanError, setScanError] = useState('')
   const [checking, setChecking] = useState(false)
   const navigate = useNavigate()
+  const leave = useRouterNavigate()
+  const festivalId = useFestivalId()
 
   useEffect(() => {
     let disposed = false
@@ -73,7 +79,16 @@ export default function QrScanPage() {
             setChecking(true)
             try {
               const booth = (await boothFromQr(data)).data.data
-              if (!disposed) navigate(`/waiting/register/${booth.boothId}`, { replace: true })
+              if (disposed) return
+              const path = `/waiting/register/${booth.boothId}`
+              // 다른 축제의 부스 QR이면 그 축제의 등록 화면으로 보낸다.
+              if (booth.festivalId !== undefined && booth.festivalId !== festivalId) {
+                if (!booth.schoolSlug || !booth.festivalSlug)
+                  throw new Error(i18n.t('scan.foreign'))
+                void leave(festivalPath(booth.schoolSlug, booth.festivalSlug, path), {
+                  replace: true,
+                })
+              } else navigate(path, { replace: true })
             } catch (error) {
               if (!disposed) setScanError(errorMessage(error))
             } finally {
@@ -120,7 +135,7 @@ export default function QrScanPage() {
       stream?.getTracks().forEach((track) => track.stop())
       element.srcObject = null
     }
-  }, [attempt, navigate])
+  }, [attempt, navigate, leave, festivalId])
 
   useEffect(() => {
     if (scanError && !dialog.current?.open) dialog.current?.showModal()

@@ -4,7 +4,7 @@ import { mockApi } from './api-fixture'
 
 async function campusMap(page: Page) {
   const state = await mockApi(page, { loggedIn: true })
-  await page.route('**/api/v1/map', (route) =>
+  await page.route('**/api/v1/festivals/1/map', (route) =>
     route.fulfill({
       json: {
         success: true,
@@ -13,7 +13,7 @@ async function campusMap(page: Page) {
       },
     }),
   )
-  await page.route('**/api/v1/map/pins', (route) =>
+  await page.route('**/api/v1/festivals/1/map/pins', (route) =>
     route.fulfill({
       json: {
         success: true,
@@ -38,7 +38,7 @@ test('campus SVG and booth anchor stay aligned through zoom and pan; dragging a 
   page,
 }) => {
   await campusMap(page)
-  await page.goto('/map')
+  await page.goto('/konkuk/2026-fall/map')
   const image = page.getByAltText('축제 지도', { exact: true })
   const pin = page.getByRole('link', { name: '테스트 부스 위치' })
   await expect(image).toHaveJSProperty('complete', true)
@@ -94,7 +94,7 @@ test('zoomed admin selection saves image coordinates and cancelling does not cha
   page,
 }) => {
   const state = await campusMap(page)
-  await page.goto('/admin/booths/7/edit')
+  await page.goto('/konkuk/2026-fall/admin/booths/7/edit')
   const open = page.getByRole('button', { name: '지도에서 위치 지정', exact: true })
   await open.click()
   let dialog = page.getByRole('dialog', { name: '부스 위치 지정' })
@@ -123,7 +123,7 @@ test.describe('mobile campus map', () => {
   test.use({ hasTouch: true, isMobile: true })
   test('two-finger pinch zooms the map without zooming the page', async ({ page }) => {
     await campusMap(page)
-    await page.goto('/map')
+    await page.goto('/konkuk/2026-fall/map')
     const viewport = page.getByRole('region', { name: '확대 가능한 축제 지도' })
     await expect(viewport).toBeVisible()
     const box = (await viewport.boundingBox())!,

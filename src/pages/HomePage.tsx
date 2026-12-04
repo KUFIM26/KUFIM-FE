@@ -1,6 +1,6 @@
-import { seoulDate } from '../apis/adapters'
+import { localized, seoulDate } from '../apis/adapters'
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { useFestival } from '../app/festival-context'
 import { Page } from '../components/layout'
 import { Asset, EmptyState, SectionTitle } from '../components/ui'
@@ -15,11 +15,16 @@ import { useTranslation } from 'react-i18next'
 export default function HomePage() {
   const [showNotice, setShowNotice] = useState(true)
   const { t } = useTranslation()
-  const { performances, notices, festival, stages } = useFestival()
-  const stageLoader = useCallback(async () => (await useFestivalApi.stages()).data.data, [])
+  const { performances, notices, festival, stages, has } = useFestival()
+  const festivalId = festival.festivalId
+  const stageLoader = useCallback(
+    async () => (await useFestivalApi.stages(festivalId)).data.data,
+    [festivalId],
+  )
   const live = useRealtimeConnected()
   const stageResource = useResource(stageLoader, pollEvery(live, 15000))
-  useTopic('/topic/congestion', stageResource.refresh)
+  const congestion = has('CONGESTION')
+  useTopic(congestion ? `/topic/festivals/${festivalId}/congestion` : null, stageResource.refresh)
   const primaryStage = [...(stageResource.data ?? stages)].sort(
     (a, b) => a.displayOrder - b.displayOrder,
   )[0]
@@ -29,10 +34,12 @@ export default function HomePage() {
   const a = assets['17:303']
   const currentPerformances = performances.filter((performance) => performance.status === 'now')
   const primaryStageId = primaryStage?.stageId
-  const today = seoulDate(festival?.serverTime || new Date().toISOString())
+  const today = seoulDate(festival.serverTime)
   const shortcuts = [
     { to: '/map', label: t('home.shortcutMap'), icon: a.imgVector3 },
-    { to: '/waiting', label: t('home.shortcutWaiting'), icon: a.imgGroup },
+    ...(has('WAITING')
+      ? [{ to: '/waiting', label: t('home.shortcutWaiting'), icon: a.imgGroup }]
+      : []),
     { to: '/notices', label: t('home.shortcutNotices'), icon: a.imgGroup1 },
     { to: '/performances', label: t('home.shortcutShows'), icon: a.imgGroup3 },
   ]
@@ -45,9 +52,23 @@ export default function HomePage() {
             dismiss={() => setShowNotice(false)}
           />
         )}
-        <section className="green-gradient flex flex-col gap-2 rounded-xl p-3.5 shadow-card">
+        <section
+          className="green-gradient flex flex-col gap-2 rounded-xl bg-cover bg-center p-3.5 shadow-card"
+          style={
+            festival.heroImageUrl
+              ? {
+                  // 글자가 읽히도록 대표 이미지 위에 어두운 막을 덮는다.
+                  backgroundImage: `linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 45%)), url("${festival.heroImageUrl}")`,
+                }
+              : undefined
+          }
+        >
           <FestivalMeta />
-          <h2 className="text-base font-bold text-white">{t('home.slogan')}</h2>
+          {festival.slogan && (
+            <h2 className="text-base font-bold text-white">
+              {localized(festival.slogan, festival.sloganEn)}
+            </h2>
+          )}
           <Stats
             items={[
               {
@@ -58,15 +79,23 @@ export default function HomePage() {
                 label: t('home.todayShows'),
                 value: t('home.showCount', { count: festival?.summary.todayPerformanceCount ?? 0 }),
               },
-              {
-                label: t('home.stageCrowd'),
-                value: primaryZone?.level ? t(`congestion.${primaryZone.level}`) : t('home.noInfo'),
-              },
+              ...(congestion
+                ? [
+                    {
+                      label: t('home.stageCrowd'),
+                      value: primaryZone?.level
+                        ? t(`congestion.${primaryZone.level}`)
+                        : t('home.noInfo'),
+                    },
+                  ]
+                : []),
             ]}
           />
         </section>
         <RequestState error={stageResource.error} retry={() => void stageResource.refresh()} />
-        <div className="grid grid-cols-4 gap-4 max-[360px]:gap-2">
+        <div
+          className={`grid gap-4 max-[360px]:gap-2 ${shortcuts.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}
+        >
           {shortcuts.map((link) => (
             <Link
               key={link.to}

@@ -1,7 +1,8 @@
 import api from '../apis/axios'
 import type { ApiResponse, WaitingInput, WaitingTicket, Queue, WaitingConfig } from '../apis/type'
 export const useWaitingApi = {
-  mine: () => api.get<ApiResponse<WaitingTicket[]>>('/waitings/me'),
+  mine: (festivalId: number) =>
+    api.get<ApiResponse<WaitingTicket[]>>(`/festivals/${festivalId}/waitings/me`),
   find: (id: string) => api.get<ApiResponse<WaitingTicket>>(`/waitings/${id}`),
   make: (boothId: number, data: WaitingInput, key: string) =>
     api.post<ApiResponse<WaitingTicket>>(`/booths/${boothId}/waitings`, data, {

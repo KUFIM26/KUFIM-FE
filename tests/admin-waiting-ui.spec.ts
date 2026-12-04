@@ -4,7 +4,7 @@ import { mockApi, ticket } from './api-fixture'
 test('Figma X-2, X-3 and X-4 geometry, controls and cancel flow', async ({ page }) => {
   const state = await mockApi(page, { loggedIn: true, active: true })
   Object.assign(state.tickets[0], { status: 'CALLED', calledAt: ticket.serverTime })
-  await page.goto('/admin/waiting/7')
+  await page.goto('/konkuk/2026-fall/admin/waiting/7')
   await expect(page.getByText(/호출완료 \/ 호출한지/)).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   await expect(page.getByRole('button', { name: '호출하기', exact: true })).toHaveCSS(
@@ -47,7 +47,7 @@ test('Figma X-2, X-3 and X-4 geometry, controls and cancel flow', async ({ page 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await expect(page.getByRole('button', { name: '저장하기' })).toBeInViewport()
   }
-  await page.goto('/admin/waiting/7')
+  await page.goto('/konkuk/2026-fall/admin/waiting/7')
   await page.getByRole('button', { name: '취소하기', exact: true }).click()
   await dialog.getByRole('button', { name: '취소하기', exact: true }).click()
   await expect(page.getByText('현재 대기 중인 팀이 없어요.')).toBeVisible()

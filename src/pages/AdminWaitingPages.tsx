@@ -3,8 +3,11 @@ import { useAuth } from '../app/auth-context'
 import { pollEvery, realtimeEnabled, useRealtimeConnected, useTopic } from '../apis/realtime'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
 import { useFestival } from '../app/festival-context'
+import { canManageFestival } from '../app/access'
 import { BottomActions, Page } from '../components/layout'
 import { Asset, Button, Card, ConfirmDialog, EmptyState, SectionTitle } from '../components/ui'
 import { FestivalMeta, Stats } from '../components/festival'
@@ -262,7 +265,7 @@ function SettingsForm({
   const [qrUrl, setQrUrl] = useState('')
   const { account } = useAuth()
   const qrAction = useAction()
-  const { refresh } = useFestival()
+  const { refresh, festival } = useFestival()
   const action = useAction()
   const navigate = useNavigate()
   const back = `/admin/waiting/${boothId}`
@@ -370,7 +373,7 @@ function SettingsForm({
           {!qr.loading && !qr.error && qr.data === null && (
             <Card className="flex flex-col gap-3 p-4">
               <p className="text-sm">아직 발급된 QR 코드가 없습니다.</p>
-              {account?.role === 'SUPER_ADMIN' ? (
+              {canManageFestival(account, festival) ? (
                 <Button
                   disabled={qrAction.pending}
                   onClick={() =>

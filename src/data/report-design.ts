@@ -28,5 +28,8 @@ export function reportElapsed(minutes: number) {
   if (value < 1440) return i18n.t('time.hoursAgo', { n: Math.floor(value / 60) })
   return i18n.t('time.daysAgo', { n: Math.floor(value / 1440) })
 }
-// 상황실 대표번호. VITE_CONTROL_ROOM_PHONE 이 설정되면 그 값이 우선한다.
-export const controlRoomTel = `tel:${(import.meta.env.VITE_CONTROL_ROOM_PHONE || '02-450-3990').replace(/[^0-9+]/g, '')}`
+/** 축제 설정의 상황실 번호를 전화 링크로. 번호가 없으면 null이고 전화 버튼을 숨긴다. */
+export const telHref = (phone: string | null) => {
+  const digits = phone?.replace(/[^0-9+]/g, '')
+  return digits ? `tel:${digits}` : null
+}

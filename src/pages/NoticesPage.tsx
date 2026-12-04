@@ -4,8 +4,10 @@ import { RequestState } from '../components/RequestState'
 import { seoulDate } from '../apis/adapters'
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { useFestival } from '../app/festival-context'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
+import { useFestival, useFestivalId } from '../app/festival-context'
 import { Page, BottomActions, NotificationsLayout } from '../components/layout'
 import { Asset, Card, Chips, EmptyState } from '../components/ui'
 import { EmergencyBanner } from '../components/festival'
@@ -145,7 +147,11 @@ const notificationDate = (value: string) => {
 
 export function NotificationsPage() {
   const [page, setPage] = useState(0)
-  const loader = useCallback(async () => (await useNotificationApi.findAll(page)).data.data, [page])
+  const festivalId = useFestivalId()
+  const loader = useCallback(
+    async () => (await useNotificationApi.findAll(festivalId, page)).data.data,
+    [festivalId, page],
+  )
   const resource = useResource(loader, 10000)
   const action = useAction()
   const { notices, refresh } = useFestival()
@@ -157,7 +163,7 @@ export function NotificationsPage() {
       readAllDisabled={action.pending || !resource.data?.unreadCount}
       onReadAll={() =>
         void action.run(async () => {
-          await useNotificationApi.readAll()
+          await useNotificationApi.readAll(festivalId)
           await resource.refresh()
           void refresh()
         })

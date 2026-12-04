@@ -56,19 +56,24 @@ async function unwrap<T>(request: Promise<{ data: ApiResponse<T> }>) {
   return (await request).data.data
 }
 export const reportApi = {
-  mine: async () =>
-    (await unwrap(api.get<ApiResponse<{ content: Report[] }>>('/reports/me'))).content,
+  mine: async (festivalId: number) =>
+    (
+      await unwrap(
+        api.get<ApiResponse<{ content: Report[] }>>(`/festivals/${festivalId}/reports/me`),
+      )
+    ).content,
   find: (id: string, admin = false) =>
     unwrap(
       api.get<ApiResponse<Report>>(`${admin ? '/admin' : ''}/reports/${encodeURIComponent(id)}`),
     ),
-  create: (input: ReportInput) => unwrap(api.post<ApiResponse<Report>>('/reports', input)),
+  create: (festivalId: number, input: ReportInput) =>
+    unwrap(api.post<ApiResponse<Report>>(`/festivals/${festivalId}/reports`, input)),
   cancel: async (id: string) => {
     await api.delete<void>(`/reports/${encodeURIComponent(id)}`)
   },
-  list: (status: string, page: number) =>
+  list: (festivalId: number, status: string, page: number) =>
     unwrap(
-      api.get<ApiResponse<ReportList>>('/admin/reports', {
+      api.get<ApiResponse<ReportList>>(`/admin/festivals/${festivalId}/reports`, {
         params: { status: status || undefined, page },
       }),
     ),

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useFestivalId, useFestivalIdentity, useFestival } from '../app/festival-context'
+import { useParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { BottomActions, Page } from '../components/layout'
 import { BackToList, Button, Card, Chips, EmptyState } from '../components/ui'
 import { RequestState } from '../components/RequestState'
@@ -8,7 +10,7 @@ import { LostItemGrid, LostItemSummary } from '../components/lostItem'
 import { lostItemApi, lostItemCategories } from '../apis/lostItem'
 import type { LostItemCategory } from '../apis/lostItem'
 import { isNotFound } from '../apis/axios'
-import { controlRoomTel, reportAssets, reportDate } from '../data/report-design'
+import { telHref, reportAssets, reportDate } from '../data/report-design'
 import { useResource } from '../hooks/useResource'
 import { useTranslation } from 'react-i18next'
 import { useLabel } from '../i18n/label'
@@ -36,9 +38,11 @@ export function LostFoundPage() {
     }, 300)
     return () => window.clearTimeout(timer)
   }, [text])
+  const festivalId = useFestivalId()
+  const { ended, has } = useFestival()
   const loader = useCallback(
-    () => lostItemApi.list({ category, q, status: storedOnly ? '' : 'ALL', page }),
-    [category, q, storedOnly, page],
+    () => lostItemApi.list(festivalId, { category, q, status: storedOnly ? '' : 'ALL', page }),
+    [festivalId, category, q, storedOnly, page],
   )
   // 방문자 목록은 자동 갱신하지 않는다(들어올 때·새로고침할 때만 조회).
   const resource = useResource(loader)
@@ -128,16 +132,19 @@ export function LostFoundPage() {
           </div>
         )}
       </div>
-      <BottomActions>
-        <Link className="primary-button green-gradient" to="/report/new?category=LOST_ITEM">
-          {t('lost.reportLost')}
-        </Link>
-      </BottomActions>
+      {has('REPORT') && !ended && (
+        <BottomActions>
+          <Link className="primary-button green-gradient" to="/report/new?category=LOST_ITEM">
+            {t('lost.reportLost')}
+          </Link>
+        </BottomActions>
+      )}
     </Page>
   )
 }
 
 export function LostFoundDetailPage() {
+  const controlRoomTel = telHref(useFestivalIdentity().festival.controlRoomPhone)
   const { id = '' } = useParams()
   // 인계가 끝난 물건은 서버가 없는 물건과 똑같이 404로 답한다. 화면도 구분하지 않는다.
   const loader = useCallback(
@@ -217,12 +224,14 @@ export function LostFoundDetailPage() {
             <Link className="primary-button green-gradient !text-base" to="/map?facility=상황실">
               {t('report.location')}
             </Link>
-            <a
-              className="primary-button border border-brand bg-white !text-base !text-brand"
-              href={controlRoomTel}
-            >
-              {t('report.call')}
-            </a>
+            {controlRoomTel && (
+              <a
+                className="primary-button border border-brand bg-white !text-base !text-brand"
+                href={controlRoomTel}
+              >
+                {t('report.call')}
+              </a>
+            )}
           </div>
         </BottomActions>
       )}

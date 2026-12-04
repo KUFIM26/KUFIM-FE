@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useFestivalId, useFestival } from '../app/festival-context'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate as RouterNavigate, useParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
+import { festivalPath } from '../router/paths'
 import axios from 'axios'
 import { Page } from '../components/layout'
 import { Asset, Button, Card, ConfirmDialog, SectionTitle } from '../components/ui'
@@ -33,15 +37,20 @@ export function WaitingInstructions() {
   )
 }
 export function WaitingPage() {
-  const loader = useCallback(async () => (await useWaitingApi.mine()).data.data, [])
+  const festivalId = useFestivalId()
+  const { ended } = useFestival()
+  const loader = useCallback(
+    async () => (await useWaitingApi.mine(festivalId)).data.data,
+    [festivalId],
+  )
   const connected = useRealtimeConnected()
   const resource = useResource(loader, pollEvery(connected, 5000))
   const popularLoader = useCallback(
     async () =>
-      (await useBoothApi.findAll({ sort: 'popular', limit: 3, waitingOnly: true })).data.data.map(
-        boothView,
-      ),
-    [],
+      (
+        await useBoothApi.findAll(festivalId, { sort: 'popular', limit: 3, waitingOnly: true })
+      ).data.data.map(boothView),
+    [festivalId],
   )
   const popular = useResource(popularLoader)
   const active = resource.data?.find((t) => t.status === 'WAITING' || t.status === 'CALLED')
@@ -129,10 +138,12 @@ export function WaitingPage() {
             {t('waiting.cancel')}
           </Button>
         ) : (
-          <Link className="primary-button green-gradient" to="/waiting/scan">
-            <Asset src="/assets/figma/waiting-empty/qr.svg" />
-            {t('waiting.scan')}
-          </Link>
+          !ended && (
+            <Link className="primary-button green-gradient" to="/waiting/scan">
+              <Asset src="/assets/figma/waiting-empty/qr.svg" />
+              {t('waiting.scan')}
+            </Link>
+          )
         )}
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-1.5 text-base font-bold">
@@ -182,9 +193,21 @@ export function QrEntryPage() {
   )
   const resource = useResource(loader)
   const { t } = useTranslation()
-  if (resource.data) return <Navigate to={`/waiting/register/${resource.data.boothId}`} replace />
+  const booth = resource.data
+  // 인쇄된 QR에는 축제 구간이 없다. 부스가 속한 축제의 등록 화면으로 보낸다.
+  if (booth?.schoolSlug && booth.festivalSlug)
+    return (
+      <RouterNavigate
+        to={festivalPath(
+          booth.schoolSlug,
+          booth.festivalSlug,
+          `/waiting/register/${booth.boothId}`,
+        )}
+        replace
+      />
+    )
   return (
-    <Page title={t('waiting.title')} back="/waiting">
+    <Page title={t('waiting.title')} back="/">
       <RequestState
         loading={resource.loading}
         error={resource.error}
@@ -195,10 +218,11 @@ export function QrEntryPage() {
 }
 export function WaitingRegisterPage() {
   const { boothId = '' } = useParams()
+  const festivalId = useFestivalId()
   const loader = useCallback(async () => {
     const [booth, mine, status] = await Promise.all([
       useBoothApi.find(Number(boothId)),
-      useWaitingApi.mine(),
+      useWaitingApi.mine(festivalId),
       useBoothApi.status(Number(boothId)),
     ])
     return {
@@ -210,7 +234,7 @@ export function WaitingRegisterPage() {
       },
       ticket: mine.data.data.find((t) => t.status === 'WAITING' || t.status === 'CALLED') || null,
     }
-  }, [boothId])
+  }, [boothId, festivalId])
   const connected = useRealtimeConnected()
   const resource = useResource(loader, pollEvery(connected, 15000))
   useTopic(`/topic/booth/${boothId}/waiting`, resource.refresh)
@@ -347,8 +371,8 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
                 required
                 autoComplete="off"
                 inputMode="numeric"
-                pattern="[0-9]{9}"
-                maxLength={9}
+                pattern="[0-9]{1,20}"
+                maxLength={20}
                 value={student}
                 onChange={(e) => setStudent(e.target.value.replace(/\D/g, ''))}
                 className="form-control"

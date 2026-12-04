@@ -1,26 +1,26 @@
 import { expect, test } from '@playwright/test'
-import { mockApi } from './api-fixture'
+import { F, mockApi } from './api-fixture'
 
 for (const item of [
   {
     type: 'notice',
-    path: '/admin/notices/4/edit',
-    list: '/admin/notices',
+    path: `${F}/admin/notices/4/edit`,
+    list: `${F}/admin/notices`,
     label: '공지사항 삭제하기',
     name: '서버 공지',
     field: '공지 제목',
     api: '/admin/notices/4',
-    create: '/admin/notices/new',
+    create: `${F}/admin/notices/new`,
   },
   {
     type: 'performance',
-    path: '/admin/performances/9/edit',
-    list: '/admin/performances',
+    path: `${F}/admin/performances/9/edit`,
+    list: `${F}/admin/performances`,
     label: '무대 프로그램 삭제하기',
     name: '서버 밴드',
     field: '무대 팀명',
     api: '/admin/performances/9',
-    create: '/admin/performances/new',
+    create: `${F}/admin/performances/new`,
   },
 ]) {
   test(`${item.type} delete requires confirmation and returns to the refreshed list`, async ({

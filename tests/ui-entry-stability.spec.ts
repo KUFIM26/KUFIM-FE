@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test'
-import { mockApi } from './api-fixture'
+import { F, mockApi } from './api-fixture'
 
 for (const path of ['/', '/notifications', '/map', '/waiting', '/menu']) {
   test(`compare settled UI for ${path} between navigation and reload`, async ({ page }) => {
     await mockApi(page)
-    await page.goto('/')
+    await page.goto('/konkuk/2026-fall')
     await expect(page.getByRole('heading', { name: '서버 축제' })).toBeVisible()
     if (path === '/notifications')
       await page.getByRole('link', { name: '알림함', exact: true }).click()
-    else if (path !== '/') await page.getByRole('navigation').locator(`a[href="${path}"]`).click()
-    await expect(page).toHaveURL(path)
+    else if (path !== '/')
+      await page.getByRole('navigation').locator(`a[href="${F}${path}"]`).click()
+    await expect(page).toHaveURL(path === '/' ? F : F + path)
     const title = (
       {
         '/': '서버 축제',

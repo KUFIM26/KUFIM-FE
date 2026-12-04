@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { Asset, Card } from './ui'
 import { lostItemCategories, lostItemStatuses, sensitiveCategories } from '../apis/lostItem'
 import type { AdminLostItem, LostItem, LostItemStatus } from '../apis/lostItem'

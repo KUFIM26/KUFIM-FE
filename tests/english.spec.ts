@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { mockApi } from './api-fixture'
+import { ALL_FEATURES, mockApi } from './api-fixture'
 
 const fits = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
@@ -8,8 +8,8 @@ test.describe('English device', () => {
   test.use({ locale: 'en-US' })
 
   test('first visit is English, and the choice survives a reload', async ({ page }) => {
-    await mockApi(page)
-    await page.goto('/')
+    await mockApi(page, { festival: { features: ALL_FEATURES } })
+    await page.goto('/konkuk/2026-fall')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('heading', { name: 'Happening now' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'QR Waiting' })).toBeVisible()
@@ -25,8 +25,8 @@ test.describe('English device', () => {
   })
 
   test('menu is English and narrow screens do not overflow', async ({ page }) => {
-    await mockApi(page)
-    await page.goto('/menu')
+    await mockApi(page, { festival: { features: ALL_FEATURES } })
+    await page.goto('/konkuk/2026-fall/menu')
     await expect(page.getByRole('heading', { name: 'All menus' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Lost & Found' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Emergency report' })).toBeVisible()
@@ -35,15 +35,15 @@ test.describe('English device', () => {
       await page.setViewportSize({ width, height: 898 })
       expect(await fits(page)).toBe(true)
     }
-    await page.goto('/')
+    await page.goto('/konkuk/2026-fall')
     await page.setViewportSize({ width: 320, height: 898 })
     await expect(page.getByRole('link', { name: 'Schedule' })).toBeVisible()
     expect(await fits(page)).toBe(true)
   })
 
   test('booths, notices, shows and waiting screens are English', async ({ page }) => {
-    await mockApi(page)
-    await page.goto('/booths')
+    await mockApi(page, { festival: { features: ALL_FEATURES } })
+    await page.goto('/konkuk/2026-fall/booths')
     await expect(page.getByRole('heading', { name: 'Booths', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Student Council' })).toBeVisible()
     await expect(page.getByText('Booths: 1')).toBeVisible()
@@ -54,15 +54,15 @@ test.describe('English device', () => {
     expect(await fits(page)).toBe(true)
     await page.screenshot({ path: 'test-results/english-booths.png', fullPage: true })
 
-    await page.goto('/notices')
+    await page.goto('/konkuk/2026-fall/notices')
     await expect(page.getByRole('heading', { name: 'Notices', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Safety' })).toBeVisible()
-    await page.goto('/performances')
+    await page.goto('/konkuk/2026-fall/performances')
     await expect(page.getByRole('heading', { name: 'Stage schedule' })).toBeVisible()
-    await page.goto('/notifications')
+    await page.goto('/konkuk/2026-fall/notifications')
     await expect(page.getByRole('button', { name: 'Mark all read' })).toBeVisible()
 
-    await page.goto('/waiting')
+    await page.goto('/konkuk/2026-fall/waiting')
     await expect(page.getByRole('heading', { name: "You're not in any queue yet." })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Scan booth QR' })).toBeVisible()
     for (const width of [320, 393]) {
@@ -75,8 +75,8 @@ test.describe('English device', () => {
   test('the map swaps to the English image and keeps Korean when switched back', async ({
     page,
   }) => {
-    await mockApi(page)
-    await page.route('**/api/v1/map', (route) =>
+    await mockApi(page, { festival: { features: ALL_FEATURES } })
+    await page.route('**/api/v1/festivals/1/map', (route) =>
       route.fulfill({
         json: {
           success: true,
@@ -85,16 +85,16 @@ test.describe('English device', () => {
         },
       }),
     )
-    await page.goto('/map')
+    await page.goto('/konkuk/2026-fall/map')
     const map = page.getByRole('img', { name: 'Festival map' })
     await expect(map).toHaveAttribute('src', '/assets/map_eng.svg')
     expect(await map.evaluate((img: HTMLImageElement) => img.naturalWidth > 0)).toBe(true)
     await expect(page.getByRole('button', { name: 'List view' })).toBeVisible()
     expect(await fits(page)).toBe(true)
     await page.screenshot({ path: 'test-results/english-map.png' })
-    await page.goto('/')
+    await page.goto('/konkuk/2026-fall')
     await page.getByRole('button', { name: 'KO', exact: true }).click()
-    await page.goto('/map')
+    await page.goto('/konkuk/2026-fall/map')
     await expect(page.getByRole('img', { name: '축제 지도' })).toHaveAttribute(
       'src',
       '/assets/map.svg',
@@ -102,10 +102,12 @@ test.describe('English device', () => {
   })
 
   test('report and lost & found are English; server errors are shown by code', async ({ page }) => {
-    await mockApi(page)
+    await mockApi(page, { festival: { features: ALL_FEATURES } })
     const envelope = (data: unknown) => ({ json: { success: true, data, error: null } })
-    await page.route('**/api/v1/reports/me', (route) => route.fulfill(envelope({ content: [] })))
-    await page.route('**/api/v1/lost-items**', (route) => {
+    await page.route('**/api/v1/festivals/1/reports/me', (route) =>
+      route.fulfill(envelope({ content: [] })),
+    )
+    await page.route('**/api/v1/**lost-items**', (route) => {
       const path = new URL(route.request().url()).pathname
       if (path.endsWith('/lost-items/3'))
         return route.fulfill({
@@ -145,7 +147,7 @@ test.describe('English device', () => {
         }),
       )
     })
-    await page.goto('/report')
+    await page.goto('/konkuk/2026-fall/report')
     await expect(page.getByRole('link', { name: 'Call the control room' })).toBeVisible()
     await expect(page.getByText("You haven't submitted any reports yet.")).toBeVisible()
     await page.getByRole('button', { name: 'Progress' }).click()
@@ -161,7 +163,7 @@ test.describe('English device', () => {
     }
     await page.screenshot({ path: 'test-results/english-report.png', fullPage: true })
 
-    await page.goto('/lost-found')
+    await page.goto('/konkuk/2026-fall/lost-found')
     await expect(page.getByRole('heading', { name: 'Lost & Found' })).toBeVisible()
     await expect(page.getByText('Found items: 1')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Wallet / Card' })).toBeVisible()
@@ -171,16 +173,16 @@ test.describe('English device', () => {
     await page.screenshot({ path: 'test-results/english-lost.png', fullPage: true })
 
     // 아는 코드는 그 뜻의 영어 문구로, 모르는 코드는 일반 문구로 보여주고 한국어는 노출하지 않는다.
-    await page.goto('/lost-found/3')
+    await page.goto('/konkuk/2026-fall/lost-found/3')
     await expect(page.getByRole('alert')).toHaveText("You're already in a queue.")
-    await page.goto('/lost-found/4')
+    await page.goto('/konkuk/2026-fall/lost-found/4')
     await expect(page.getByRole('alert')).toHaveText("We couldn't process your request.")
     await expect(page.getByText('알 수 없는 오류')).toHaveCount(0)
   })
 
   test('admin screens stay Korean even when English is selected', async ({ page }) => {
-    await mockApi(page, { loggedIn: true })
-    await page.goto('/admin')
+    await mockApi(page, { loggedIn: true, festival: { features: ALL_FEATURES } })
+    await page.goto('/konkuk/2026-fall/admin')
     await expect(page.getByRole('heading', { name: '관리자 메뉴' })).toBeVisible()
     await expect(page.getByRole('link', { name: '행사장 지도' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
@@ -189,8 +191,8 @@ test.describe('English device', () => {
 })
 
 test('Korean device starts in Korean and can switch to English from the menu', async ({ page }) => {
-  await mockApi(page)
-  await page.goto('/menu')
+  await mockApi(page, { festival: { features: ALL_FEATURES } })
+  await page.goto('/konkuk/2026-fall/menu')
   await expect(page.getByRole('heading', { name: '전체 메뉴' })).toBeVisible()
   await page.getByRole('button', { name: 'EN', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'All menus' })).toBeVisible()

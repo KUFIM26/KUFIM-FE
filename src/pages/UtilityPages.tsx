@@ -1,27 +1,15 @@
 import { reportApi } from '../apis/report'
+import { useCallback } from 'react'
 import { useResource } from '../hooks/useResource'
 import { useFestival } from '../app/festival-context'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { Page } from '../components/layout'
 import { BackToList, Card, SectionTitle } from '../components/ui'
 import { screens } from '../data/screens'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 
-export function NotFoundPage() {
-  const { t } = useTranslation()
-  return (
-    <Page title={t('misc.notFoundTitle')}>
-      <div className="page-pad">
-        <Card className="p-6 text-center">
-          <p className="text-[48px] font-bold text-brand">404</p>
-          <p className="mt-3 text-sm">{t('misc.notFoundBody')}</p>
-        </Card>
-        <BackToList to="/">{t('misc.goHome')}</BackToList>
-      </div>
-    </Page>
-  )
-}
+export { NotFoundPage } from '../components/layout'
 export function ErrorPage() {
   return (
     <div className="app-shell px-5 py-20 text-center">
@@ -71,8 +59,9 @@ export function GuidePage({ report = false }: { report?: boolean }) {
   )
 }
 export function PreviewPage() {
-  const reports = useResource(reportApi.mine)
-  const { booths, performances, notices } = useFestival()
+  const { booths, performances, notices, festival } = useFestival()
+  const reportLoader = useCallback(() => reportApi.mine(festival.festivalId), [festival.festivalId])
+  const reports = useResource(reportLoader)
   const pathFor = (path: string) =>
     path
       .replace(':boothId', booths.find((b) => b.waitingEnabled)?.id || 'missing')

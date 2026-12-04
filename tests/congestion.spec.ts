@@ -28,7 +28,7 @@ async function setup(page: import('@playwright/test').Page) {
   ]
   const state = { fail: false, saves: [] as unknown[] }
   const ok = (data: unknown) => ({ json: { success: true, data, error: null } })
-  await page.route('**/api/v1/stages', (route) =>
+  await page.route('**/api/v1/festivals/1/stages', (route) =>
     route.fulfill(
       ok([
         { stageId: 3, name: '메인 무대', displayOrder: 1, entryStatus: 'OPEN' },
@@ -60,7 +60,7 @@ async function setup(page: import('@playwright/test').Page) {
 
 test('menu, stage drafts, save, reload and cancel use the correct zone API', async ({ page }) => {
   const state = await setup(page)
-  await page.goto('/admin')
+  await page.goto('/konkuk/2026-fall/admin')
   await page.getByRole('link', { name: '혼잡도 관리' }).click()
   const input = page.getByRole('spinbutton')
   await expect(input).toHaveValue('100')
@@ -88,7 +88,7 @@ test('menu, stage drafts, save, reload and cancel use the correct zone API', asy
 
 test('validation, clamping and failed saves preserve entered data', async ({ page }) => {
   const state = await setup(page)
-  await page.goto('/admin/congestion')
+  await page.goto('/konkuk/2026-fall/admin/congestion')
   const input = page.getByRole('spinbutton')
   await input.fill('10000')
   await page.getByRole('button', { name: '저장하기' }).click()
@@ -114,7 +114,7 @@ test('validation, clamping and failed saves preserve entered data', async ({ pag
 
 test('Figma screen fits mobile widths and uses local assets', async ({ page }) => {
   await setup(page)
-  await page.goto('/admin/congestion')
+  await page.goto('/konkuk/2026-fall/admin/congestion')
   await expect(page.getByRole('spinbutton')).toHaveValue('100')
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: '../output/congestion-management.png', fullPage: true })
@@ -133,7 +133,7 @@ test('home shows only the first stage congestion and refreshes without reloading
   await mockApi(page)
   let level: string | null = 'SMOOTH'
   let reads = 0
-  await page.route('**/api/v1/stages', (route) => {
+  await page.route('**/api/v1/festivals/1/stages', (route) => {
     reads++
     return route.fulfill({
       json: {
@@ -159,7 +159,7 @@ test('home shows only the first stage congestion and refreshes without reloading
     })
   })
   await page.clock.install()
-  await page.goto('/')
+  await page.goto('/konkuk/2026-fall')
   const status = page.getByText('무대 혼잡도', { exact: true }).locator('..').locator('strong')
   await expect(status).toHaveText('원활')
   const before = reads
@@ -176,7 +176,7 @@ test('only selected congestion keeps its color and saved selection restores afte
   page,
 }) => {
   await setup(page)
-  await page.goto('/admin/congestion')
+  await page.goto('/konkuk/2026-fall/admin/congestion')
   const smooth = page.getByRole('button', { name: '원활', exact: true })
   const crowded = page.getByRole('button', { name: '혼잡', exact: true })
   await expect(smooth).toHaveCSS('background-color', 'rgb(158, 199, 233)')

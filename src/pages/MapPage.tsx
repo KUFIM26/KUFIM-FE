@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { useFestival } from '../app/festival-context'
 import { Page } from '../components/layout'
 import { Asset, Chips, EmptyState, Tabs } from '../components/ui'

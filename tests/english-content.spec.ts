@@ -1,29 +1,16 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { mockApi } from './api-fixture'
+import { ALL_FEATURES, festival, mockApi } from './api-fixture'
 
-// 서버가 영어 저장을 지원하는 상태를 흉내 낸다: 축제 응답에 nameEn 필드가 있다.
+// 영어 기능을 켠 축제를 흉내 낸다.
 async function englishServer(page: Page, options: Parameters<typeof mockApi>[1] = {}) {
   const state = await mockApi(page, options)
-  await page.route('**/api/v1/festival', (route) =>
+  await page.route('**/api/v1/schools/konkuk/festivals/2026-fall', (route) =>
     route.fulfill({
       json: {
         success: true,
         error: null,
-        data: {
-          festivalId: 1,
-          name: '서버 축제',
-          nameEn: 'Server Festival',
-          location: '건국대학교',
-          startAt: '2026-10-09T09:00:00+09:00',
-          endAt: '2026-10-11T23:00:00+09:00',
-          serverTime: '2026-10-09T14:30:00+09:00',
-          summary: {
-            operatingBoothCount: 1,
-            todayPerformanceCount: 1,
-            stageEntrySummary: [{ stageId: 3, entryStatus: 'OPEN' }],
-          },
-        },
+        data: { ...festival, nameEn: 'Server Festival', features: ALL_FEATURES },
       },
     }),
   )
@@ -43,22 +30,22 @@ test.describe('English device', () => {
       descriptionEn: 'A booth run by the server.',
     })
     Object.assign(state.notices[0], { titleEn: 'Server notice', contentEn: 'Notice body' })
-    await page.goto('/')
+    await page.goto('/konkuk/2026-fall')
     await expect(page.getByRole('heading', { name: 'Server Festival' })).toBeVisible()
     // 공연에는 영어 제목이 없으므로 한국어 원문이 그대로 나온다.
     await expect(page.getByRole('heading', { name: '서버 밴드' }).first()).toBeVisible()
 
-    await page.goto('/booths')
+    await page.goto('/konkuk/2026-fall/booths')
     await expect(page.getByRole('heading', { name: 'Test Booth' })).toBeVisible()
     await expect(page.getByText('Cheongsimdae Lake')).toBeVisible()
-    await page.goto('/notices')
+    await page.goto('/konkuk/2026-fall/notices')
     await expect(page.getByRole('heading', { name: 'Server notice' })).toBeVisible()
 
     // 한국어로 바꾸면 목록을 다시 불러와 한국어 이름으로 돌아간다.
-    await page.goto('/')
+    await page.goto('/konkuk/2026-fall')
     await page.getByRole('button', { name: 'KO', exact: true }).click()
     await expect(page.getByRole('heading', { name: '서버 축제' })).toBeVisible()
-    await page.goto('/booths')
+    await page.goto('/konkuk/2026-fall/booths')
     await expect(page.getByRole('heading', { name: '테스트 부스' })).toBeVisible()
   })
 })
@@ -80,7 +67,7 @@ test('admin form: English field is filled by translation, kept when edited, and 
       },
     })
   })
-  await page.goto('/admin/notices/new')
+  await page.goto('/konkuk/2026-fall/admin/notices/new')
   const title = page.getByPlaceholder('공지 제목을 입력하세요.(25자 이내)')
   const titleEn = page.getByRole('textbox', { name: '공지 제목', exact: true }).nth(1)
   await title.fill('우천 안내')
@@ -101,7 +88,7 @@ test('admin form: English field is filled by translation, kept when edited, and 
 
   await page.getByPlaceholder('공지 내용을 입력하세요.').fill('비가 와서 일정이 바뀝니다.')
   const saved = page.waitForRequest(
-    (r) => r.method() === 'POST' && r.url().endsWith('/admin/notices'),
+    (r) => r.method() === 'POST' && r.url().endsWith('/admin/festivals/1/notices'),
   )
   await page.getByRole('button', { name: '저장하기' }).click()
   const body = (await saved).postDataJSON()
@@ -120,7 +107,7 @@ test('admin form: translation failure lets staff type English, too-long English 
       json: { success: false, data: null, error: { code: 'T001', message: '번역 불가' } },
     }),
   )
-  await page.goto('/admin/notices/new')
+  await page.goto('/konkuk/2026-fall/admin/notices/new')
   const title = page.getByPlaceholder('공지 제목을 입력하세요.(25자 이내)')
   await title.fill('우천 안내')
   await title.blur()
@@ -135,11 +122,11 @@ test('admin form: translation failure lets staff type English, too-long English 
 
 test('admin form: no English fields until the server supports them', async ({ page }) => {
   await mockApi(page, { loggedIn: true })
-  await page.goto('/admin/notices/new')
+  await page.goto('/konkuk/2026-fall/admin/notices/new')
   await expect(page.getByPlaceholder('공지 제목을 입력하세요.(25자 이내)')).toBeVisible()
   await expect(page.getByRole('button', { name: '다시 번역' })).toHaveCount(0)
   const saved = page.waitForRequest(
-    (r) => r.method() === 'POST' && r.url().endsWith('/admin/notices'),
+    (r) => r.method() === 'POST' && r.url().endsWith('/admin/festivals/1/notices'),
   )
   await page.getByPlaceholder('공지 제목을 입력하세요.(25자 이내)').fill('공지')
   await page.getByPlaceholder('공지 내용을 입력하세요.').fill('본문')

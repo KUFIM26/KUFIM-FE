@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { useTranslation } from 'react-i18next'
 import { figmaAssets as assets } from '../data/figma-assets'
 

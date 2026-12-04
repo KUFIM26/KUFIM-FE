@@ -9,7 +9,55 @@ import type {
   WaitingTicket,
   AcceptingStatus,
   Notification,
+  AdminFestival,
+  AdminSchool,
 } from '../src/apis/type'
+/** 테스트가 쓰는 축제의 주소. 방문자 화면은 `${F}/…`, 관리 화면은 `${F}/admin/…` */
+export const F = '/konkuk/2026-fall'
+export const school: AdminSchool = {
+  schoolId: 1,
+  slug: 'konkuk',
+  name: '건국대학교',
+  nameEn: 'Konkuk University',
+  logoUrl: null,
+  festivalCount: 1,
+  slugLocked: true,
+}
+export const festival: AdminFestival = {
+  festivalId: 1,
+  slug: '2026-fall',
+  school,
+  name: '서버 축제',
+  nameEn: null,
+  description: null,
+  location: '건국대학교',
+  startAt: '2026-10-09T09:00:00+09:00',
+  endAt: '2026-10-11T23:00:00+09:00',
+  isPublic: true,
+  slogan: '서버 슬로건',
+  sloganEn: null,
+  controlRoomPhone: '02-450-3990',
+  logoUrl: null,
+  primaryColor: null,
+  heroImageUrl: null,
+  // 영어는 축제 설정으로 켠다. 영어 테스트는 ALL_FEATURES를 넘긴다.
+  features: ['WAITING', 'REPORT', 'LOST_FOUND', 'CONGESTION'],
+  serverTime: '2026-10-09T14:30:00+09:00',
+  summary: {
+    operatingBoothCount: 1,
+    todayPerformanceCount: 1,
+    stageEntrySummary: [{ stageId: 3, entryStatus: 'OPEN' }],
+  },
+  everPublished: true,
+  realFestival: true,
+}
+export const ALL_FEATURES: AdminFestival['features'] = [
+  'WAITING',
+  'REPORT',
+  'LOST_FOUND',
+  'CONGESTION',
+  'ENGLISH',
+]
 export const booth: BoothDto = {
   boothId: 7,
   festivalId: 1,
@@ -79,11 +127,29 @@ export const account: Account = {
   accountId: 1,
   name: '테스트 관리자',
   role: 'SUPER_ADMIN',
+  schools: [],
+  festivals: [],
   managedBoothIds: [7],
 }
+/** 역할에 맞는 배정을 붙인 세션 계정 */
+const sessionAccount = (role: Account['role']): Account => ({
+  ...account,
+  role,
+  schools: role === 'SCHOOL_ADMIN' ? [{ schoolId: 1, slug: 'konkuk', name: school.name }] : [],
+  festivals:
+    role === 'FESTIVAL_ADMIN' || role === 'BOOTH_ADMIN'
+      ? [{ festivalId: 1, slug: '2026-fall', schoolSlug: 'konkuk', name: festival.name }]
+      : [],
+})
 export async function mockApi(
   page: Page,
-  options: { loggedIn?: boolean; role?: Account['role']; active?: boolean; empty?: boolean } = {},
+  options: {
+    loggedIn?: boolean
+    role?: Account['role']
+    active?: boolean
+    empty?: boolean
+    festival?: Partial<AdminFestival>
+  } = {},
 ) {
   const state = {
     loggedIn: options.loggedIn || false,
@@ -126,7 +192,12 @@ export async function mockApi(
   await page.routeWebSocket('**/ws', () => {})
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request()
-    const path = new URL(request.url()).pathname.replace('/api/v1', '')
+    const raw = new URL(request.url()).pathname.replace('/api/v1', '')
+    // 축제 경로(/festivals/1, /admin/festivals/1)를 떼어 아래 핸들러를 축제와 무관하게 쓴다.
+    // 다른 축제 ID로 온 요청은 맨 아래에서 처리되지 않은 요청으로 실패한다.
+    const path = raw
+      .replace(/^\/admin\/festivals\/1(?=\/)/, '/admin')
+      .replace(/^\/festivals\/1(?=\/)/, '')
     const method = request.method()
     const headers = request.headers()
     expect(headers['x-client-token']).toMatch(
@@ -138,33 +209,25 @@ export async function mockApi(
       if (request.postDataJSON().password !== 'valid-password')
         return fail(route, 401, '로그인 정보를 확인해 주세요.', 'A001')
       state.loggedIn = true
-      return ok(route, { account: { ...account, role: state.role }, expiresIn: 1800 })
+      return ok(route, { account: sessionAccount(state.role), expiresIn: 1800 })
     }
     if (path.startsWith('/admin/') && !state.loggedIn)
       return fail(route, 401, '관리자 세션이 필요합니다.', 'A004')
     if (path.startsWith('/admin/') && method !== 'GET')
       expect(headers['x-xsrf-token']).toBe('test-csrf')
-    if (path === '/admin/auth/me') return ok(route, { ...account, role: state.role })
+    if (path === '/admin/auth/me') return ok(route, sessionAccount(state.role))
     if (path === '/admin/auth/logout') {
       state.loggedIn = false
       return route.fulfill({ status: 204 })
     }
-    if (path === '/festival')
-      return options.empty
-        ? fail(route, 404, '축제를 찾을 수 없습니다.')
-        : ok(route, {
-            festivalId: 1,
-            name: '서버 축제',
-            location: '건국대학교',
-            startAt: '2026-10-09T09:00:00+09:00',
-            endAt: '2026-10-11T23:00:00+09:00',
-            serverTime: '2026-10-09T14:30:00+09:00',
-            summary: {
-              operatingBoothCount: 1,
-              todayPerformanceCount: 1,
-              stageEntrySummary: [{ stageId: 3, entryStatus: 'OPEN' }],
-            },
-          })
+    const current = { ...festival, ...options.festival }
+    if (path === '/schools/konkuk/festivals/2026-fall') return ok(route, current)
+    if (path === '/festivals' || path === '/schools/konkuk/festivals') return ok(route, [current])
+    if (path === '/schools/konkuk') return ok(route, school)
+    if (path.startsWith('/schools/')) return fail(route, 404, '찾을 수 없습니다.')
+    if (path === '/admin/schools' && method === 'GET') return ok(route, [school])
+    if (path === '/admin/festivals' && method === 'GET') return ok(route, [current])
+    if (path === '/admin/festivals/1' && method === 'GET') return ok(route, current)
     if (path === '/stages')
       return ok(
         route,
@@ -176,7 +239,10 @@ export async function mockApi(
     if (path === '/map/pins') return ok(route, [])
     if (path === '/booths' || (path === '/admin/booths' && method === 'GET'))
       return ok(route, state.booths)
-    if (path === '/booths/7' || path === '/booths/code/live-code') return ok(route, state.booths[0])
+    if (path === '/booths/7') return ok(route, state.booths[0])
+    // 코드 조회는 QR 진입이 축제 경로로 이동할 수 있게 슬러그를 함께 준다.
+    if (path === '/booths/code/live-code')
+      return ok(route, { ...state.booths[0], schoolSlug: 'konkuk', festivalSlug: '2026-fall' })
     if (path.startsWith('/booths/code/'))
       return fail(route, 404, '유효하지 않은 QR 코드입니다.', 'B002')
     if (path === '/booths/7/waiting-status')

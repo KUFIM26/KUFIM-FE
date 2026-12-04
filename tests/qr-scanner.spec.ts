@@ -76,7 +76,7 @@ test('real QR image opens its booth registration once and releases camera', asyn
   page.on('request', (request) => {
     if (request.url().includes('/booths/code/')) lookups++
   })
-  await page.goto('/waiting/scan')
+  await page.goto('/konkuk/2026-fall/waiting/scan')
   await expect(page).toHaveURL(/\/waiting\/register\/7$/, { timeout: 15000 })
   expect(lookups).toBe(1)
   await streamsStopped(page)
@@ -118,7 +118,7 @@ test('existing direct registration QR validates booth 5 and opens registration',
       },
     }),
   )
-  await page.goto('/waiting/scan')
+  await page.goto('/konkuk/2026-fall/waiting/scan')
   const dialog = page.getByRole('dialog', { name: 'QR 코드 확인' })
   await expect(dialog).toContainText('부스를 찾을 수 없습니다.', { timeout: 15000 })
   await expect(page).toHaveURL(/\/waiting\/scan$/)
@@ -131,7 +131,7 @@ test('existing direct registration QR validates booth 5 and opens registration',
 
 test('foreign QR pauses at a popup and can resume scanning a valid QR', async ({ page }) => {
   await camera(page, invalidImage)
-  await page.goto('/waiting/scan')
+  await page.goto('/konkuk/2026-fall/waiting/scan')
   const dialog = page.getByRole('dialog', { name: 'QR 코드 확인' })
   await expect(dialog).toBeVisible({ timeout: 15000 })
   await expect(dialog).toContainText('이 축제의 부스 QR 코드가 아닙니다.')
@@ -159,7 +159,7 @@ test('invalid booth and API errors allow a new scan without repeat requests', as
       },
     })
   })
-  await page.goto('/waiting/scan')
+  await page.goto('/konkuk/2026-fall/waiting/scan')
   const dialog = page.getByRole('dialog', { name: 'QR 코드 확인' })
   await expect(dialog).toBeVisible({ timeout: 15000 })
   expect(reads).toBe(1)
@@ -173,7 +173,7 @@ test('Figma camera frame and return button release the stream; permission denial
   page,
 }) => {
   await camera(page)
-  await page.goto('/waiting/scan')
+  await page.goto('/konkuk/2026-fall/waiting/scan')
   await expect
     .poll(() =>
       page.evaluate(

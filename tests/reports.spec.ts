@@ -49,7 +49,7 @@ async function reports(page: import('@playwright/test').Page, admin = false) {
       return ok(item)
     }
     if (path.endsWith('/me')) return ok({ content: [item] })
-    if (path.endsWith('/admin/reports'))
+    if (path.endsWith('/admin/festivals/1/reports'))
       return ok({
         content: [item],
         summary: { submitted: 1, received: 0, inProgress: 0, completed: 0, canceled: 0 },
@@ -80,7 +80,7 @@ async function assets(page: import('@playwright/test').Page) {
 
 test('E screens: submission, stop dialog, detail and cancellation', async ({ page }) => {
   const { item, calls } = await reports(page)
-  await page.goto('/report')
+  await page.goto('/konkuk/2026-fall/report')
   await expect(page.getByText(item.title)).toBeVisible()
   await assets(page)
   await page.screenshot({ path: 'test-results/report-e1.png', fullPage: true })
@@ -101,7 +101,7 @@ test('E screens: submission, stop dialog, detail and cancellation', async ({ pag
   await page.getByRole('button', { name: '신고하기', exact: true }).click()
   await expect(page).toHaveURL(/\/report\/1$/)
   await expect(page.getByRole('heading', { name: '시설 신고' })).toBeVisible()
-  expect(calls).toContain('POST /api/v1/reports')
+  expect(calls).toContain('POST /api/v1/festivals/1/reports')
   await assets(page)
   await page.screenshot({ path: 'test-results/report-e3.png', fullPage: true })
   await page.getByRole('button', { name: '신고 취소', exact: true }).click()
@@ -112,7 +112,7 @@ test('E screens: submission, stop dialog, detail and cancellation', async ({ pag
 
 test('W screens: receive once, protected contact, memo and completion', async ({ page }) => {
   const { item, calls } = await reports(page, true)
-  await page.goto('/admin/reports')
+  await page.goto('/konkuk/2026-fall/admin/reports')
   await expect(page.getByText(item.title)).toBeVisible()
   await assets(page)
   await page.screenshot({ path: 'test-results/report-w1.png', fullPage: true })

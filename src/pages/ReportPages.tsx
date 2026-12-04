@@ -1,6 +1,9 @@
-import { controlRoomTel, reportAssets } from '../data/report-design'
+import { telHref, reportAssets } from '../data/report-design'
+import { useFestivalId, useFestivalIdentity, useFestival } from '../app/festival-context'
 import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
 import { BottomActions, Page } from '../components/layout'
 import { Asset, Button, Card, Chips, ConfirmDialog, EmptyState } from '../components/ui'
 import { RequestState } from '../components/RequestState'
@@ -19,7 +22,12 @@ import { useTranslation } from 'react-i18next'
 import { useLabel } from '../i18n/label'
 
 export function ReportLandingPage() {
-  const resource = useResource(reportApi.mine, 10000)
+  const { festival } = useFestivalIdentity()
+  const festivalId = festival.festivalId
+  const controlRoomTel = telHref(festival.controlRoomPhone)
+  const { ended } = useFestival()
+  const loader = useCallback(() => reportApi.mine(festivalId), [festivalId])
+  const resource = useResource(loader, 10000)
   const { t } = useTranslation()
   return (
     <Page
@@ -36,10 +44,12 @@ export function ReportLandingPage() {
             <li>{t('report.before2')}</li>
           </ol>
         </Card>
-        <a className="primary-button green-gradient gap-2" href={controlRoomTel}>
-          <Asset src={reportAssets.phone} />
-          {t('report.call')}
-        </a>
+        {controlRoomTel && (
+          <a className="primary-button green-gradient gap-2" href={controlRoomTel}>
+            <Asset src={reportAssets.phone} />
+            {t('report.call')}
+          </a>
+        )}
         <Link className="primary-button green-gradient gap-2" to="/map?facility=상황실">
           <Asset src={reportAssets.location} />
           {t('report.location')}
@@ -60,11 +70,13 @@ export function ReportLandingPage() {
             ))}
         </section>
       </div>
-      <BottomActions>
-        <Link className="primary-button green-gradient" to="/report/new">
-          {t('report.submit')}
-        </Link>
-      </BottomActions>
+      {!ended && (
+        <BottomActions>
+          <Link className="primary-button green-gradient" to="/report/new">
+            {t('report.submit')}
+          </Link>
+        </BottomActions>
+      )}
     </Page>
   )
 }
@@ -85,6 +97,7 @@ export function ReportFormPage() {
     return category && category in reportCategories ? { ...initial, category } : initial
   })
   const [cancel, setCancel] = useState(false)
+  const festivalId = useFestivalId()
   const action = useAction()
   const navigate = useNavigate()
   const { t } = useTranslation()
@@ -104,7 +117,7 @@ export function ReportFormPage() {
         onSubmit={(event) => {
           event.preventDefault()
           void action.run(async () => {
-            const report = await reportApi.create({
+            const report = await reportApi.create(festivalId, {
               ...form,
               title: form.title.trim(),
               reporterName: form.reporterName.trim(),
