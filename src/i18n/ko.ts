@@ -158,6 +158,12 @@ export const ko = {
     list: '알림 목록',
     unread: '읽지 않음',
     empty: '알림이 없습니다.',
+    // 아래는 영어 화면 전용이다. 한국어 화면은 서버가 준 알림 제목을 그대로 쓴다.
+    waitingCall: '부스 입장 호출',
+    waitingAutoCanceled: '웨이팅 자동 취소',
+    reportNote: '[신고] {{title}} 처리 안내가 업데이트되었습니다',
+    reportStatus: '[신고] {{title}} 상태가 변경되었습니다',
+    reportUpdated: '신고 처리 상태가 변경되었습니다',
   },
   map: {
     title: '축제 지도',

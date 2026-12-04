@@ -33,6 +33,51 @@ async function englishServer(page: Page, options: Parameters<typeof mockApi>[1] 
 test.describe('English device', () => {
   test.use({ locale: 'en-US' })
 
+  test('notification titles are English: notice title, fixed phrases and the visitor report title', async ({
+    page,
+  }) => {
+    const state = await englishServer(page)
+    Object.assign(state.notices[0], { titleEn: 'Server notice' })
+    const base = { ...state.notifications[0], noticeId: null, readAt: null }
+    state.notifications = [
+      state.notifications[0],
+      { ...base, notificationId: 11, type: 'WAITING_CALL', title: '부스 입장 호출' },
+      { ...base, notificationId: 12, type: 'WAITING_AUTO_CANCELED', title: '웨이팅 자동 취소' },
+      {
+        ...base,
+        notificationId: 13,
+        type: 'REPORT_STATUS',
+        reportId: 1,
+        title: '[신고] 무대 앞 혼잡 상태가 처리 중(으)로 변경되었습니다',
+      },
+      {
+        ...base,
+        notificationId: 14,
+        type: 'REPORT_STATUS',
+        reportId: 1,
+        title: '[신고] 무대 앞 혼잡 처리 안내가 업데이트되었습니다',
+      },
+      // 서버 문구가 바뀌어 알아볼 수 없으면 일반 문구로 대신한다.
+      { ...base, notificationId: 15, type: 'REPORT_STATUS', reportId: 1, title: '새 형식의 문구' },
+    ]
+    await page.goto('/notifications')
+    const list = page.getByRole('list', { name: 'Notification list' })
+    await expect(list.getByRole('heading')).toHaveText([
+      'Server notice',
+      'Booth entry call',
+      'Waiting ticket auto-canceled',
+      '[Report] 무대 앞 혼잡: status changed',
+      '[Report] 무대 앞 혼잡: handling note updated',
+      'Your report has been updated',
+    ])
+    // 한국어로 바꾸면 서버가 준 제목 그대로다.
+    await page.goto('/')
+    await page.getByRole('button', { name: 'KO', exact: true }).click()
+    await page.goto('/notifications')
+    await expect(page.getByRole('heading', { name: '부스 입장 호출' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '새 형식의 문구' })).toBeVisible()
+  })
+
   test('staff-entered content is English when present and Korean when missing', async ({
     page,
   }) => {

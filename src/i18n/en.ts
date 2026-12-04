@@ -159,6 +159,11 @@ export const en: Messages = {
     list: 'Notification list',
     unread: 'Unread',
     empty: 'No notifications.',
+    waitingCall: 'Booth entry call',
+    waitingAutoCanceled: 'Waiting ticket auto-canceled',
+    reportNote: '[Report] {{title}}: handling note updated',
+    reportStatus: '[Report] {{title}}: status changed',
+    reportUpdated: 'Your report has been updated',
   },
   map: {
     title: 'Festival map',
