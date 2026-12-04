@@ -13,10 +13,11 @@ import {
   festivalDays,
 } from '../apis/adapters'
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import type { FormEvent } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate } from '../router/festival-path'
 import { useFestival } from '../app/festival-context'
-import { BottomActions, Page } from '../components/layout'
+import { Page } from '../components/layout'
 import { Asset, Button, Chips, ConfirmDialog, SectionTitle, Tabs } from '../components/ui'
 import { FacilityFilters, MapImage, PerformanceFilters } from '../components/festival'
 import { boothCategories } from '../data/models'
@@ -24,41 +25,9 @@ import type { Booth } from '../data/models'
 import { figmaAssets as assets } from '../data/figma-assets'
 import { NotFoundPage } from './UtilityPages'
 import { EnglishField } from '../components/EnglishField'
+import { Field, SaveBar } from '../components/admin'
 import { missingEnglish } from '../apis/translate'
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="form-field">
-      <SectionTitle>{label}</SectionTitle>
-      {children}
-    </label>
-  )
-}
-function SaveBar({
-  form,
-  cancel,
-  pending,
-}: {
-  form: string
-  cancel: () => void
-  pending: boolean
-}) {
-  return (
-    <BottomActions>
-      <Button
-        type="submit"
-        form={form}
-        disabled={pending}
-        className="!bg-[#1d8a45] !bg-none !text-base"
-      >
-        저장하기
-      </Button>
-      <Button tone="gray" className="!bg-[#cfcfcf] !text-base" onClick={cancel}>
-        취소하기
-      </Button>
-    </BottomActions>
-  )
-}
 const value = (data: FormData, key: string) => String(data.get(key) || '').trim()
 // 영어 칸은 비워 둘 수 있다. 빈 값은 null로 보내 서버가 한국어를 대신 쓰게 한다.
 // filled는 저장 직전에 마저 번역한 값이다.
@@ -97,7 +66,7 @@ function TimeSelect({ name, initial }: { name: string; initial?: string }) {
 
 export function NoticeFormPage() {
   const { id } = useParams()
-  const { notices, refresh, englishContent } = useFestival()
+  const { notices, festival, refresh, englishContent } = useFestival()
   const action = useAction()
   const item = notices.find((n) => n.id === id)
   const [category, setCategory] = useState(item?.category || '긴급')
@@ -129,7 +98,7 @@ export function NoticeFormPage() {
         }),
       }
       if (item) await useNoticeApi.update(Number(item.id), input)
-      else await useNoticeApi.make(input)
+      else await useNoticeApi.make(festival.festivalId, input)
       await refresh()
       navigate('/admin/notices')
     })
@@ -249,10 +218,9 @@ export function PerformanceFormPage() {
       return
     }
     void action.run(async () => {
-      if (!festival || !stage || !day) throw new Error('축제와 무대가 먼저 등록되어야 합니다.')
+      if (!stage || !day) throw new Error('무대가 먼저 등록되어야 합니다.')
       const filled = englishContent ? await missingEnglish(form) : {}
       const input = {
-        ...(item ? {} : { festivalId: festival.festivalId }),
         stageId: Number(stage),
         title: value(data, 'name'),
         type: codeFor(performanceLabels, kind),
@@ -268,7 +236,7 @@ export function PerformanceFormPage() {
         }),
       }
       if (item) await usePerformanceApi.update(item.apiId, input)
-      else await usePerformanceApi.make(input)
+      else await usePerformanceApi.make(festival.festivalId, input)
       await refresh()
       navigate(`/admin/performances?day=${day}&stage=${stage}`)
     })
@@ -433,7 +401,7 @@ function LocationPicker({
       )}
       <div className="absolute inset-x-0 bottom-0 flex gap-2 rounded-t-xl bg-white p-5">
         <Button
-          className="!bg-[#1d8a45] !bg-none !text-base"
+          className="!bg-[var(--brand-strong,#1d8a45)] !bg-none !text-base"
           onClick={() => onSelect(point ?? { x: 50, y: 50 })}
         >
           지정하기
@@ -487,12 +455,10 @@ export function BoothFormPage() {
     const form = event.currentTarget
     const data = new FormData(form)
     void action.run(async () => {
-      if (!festival) throw new Error('축제가 먼저 등록되어야 합니다.')
       const filled = englishContent ? await missingEnglish(form) : {}
       if (item && (item.period === 'facility') !== facility)
         throw new Error('부스와 시설 간 유형 변경은 지원하지 않습니다.')
       const common = {
-        ...(item ? {} : { festivalId: festival.festivalId }),
         name: value(data, 'name'),
         description: value(data, 'description'),
         place: value(data, 'place'),
@@ -506,7 +472,7 @@ export function BoothFormPage() {
       if (facility) {
         const input = { ...common, type: codeFor(facilityLabels, category) }
         if (item) await useFacilityApi.update(item.apiId, input)
-        else await useFacilityApi.make(input)
+        else await useFacilityApi.make(festival.festivalId, input)
       } else {
         const input = {
           ...common,
@@ -516,7 +482,7 @@ export function BoothFormPage() {
           ...(englishContent && { descriptionEn: english(data, 'descriptionEn', filled) }),
         }
         if (item) await useBoothApi.update(item.apiId, input)
-        else await useBoothApi.make(input)
+        else await useBoothApi.make(festival.festivalId, input)
       }
       await refresh()
       navigate(`/admin/booths?period=${period}`)

@@ -1,4 +1,5 @@
 import { reportAssets } from '../data/report-design'
+import { useFestivalId } from '../app/festival-context'
 import { useCallback, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { BottomActions, Page } from '../components/layout'
@@ -26,7 +27,11 @@ import { useAction, useResource } from '../hooks/useResource'
 export function AdminReportListPage() {
   const [status, setStatus] = useState('SUBMITTED')
   const [page, setPage] = useState(0)
-  const loader = useCallback(() => reportApi.list(status, page), [status, page])
+  const festivalId = useFestivalId()
+  const loader = useCallback(
+    () => reportApi.list(festivalId, status, page),
+    [festivalId, status, page],
+  )
   const resource = useResource(loader, 10000)
   const options = ['', ...reportSteps, 'CANCELED']
   // 신고 유형은 서버 조회 조건이 없어, 불러온 페이지 안에서만 거른다.

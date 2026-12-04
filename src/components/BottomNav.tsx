@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Ref } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { NavLink } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
 import { Glass } from '@samasante/liquid-glass'
 import { motion, useReducedMotion, useSpring } from 'motion/react'
 import { figmaAssets as assets } from '../data/figma-assets'
 import { useAuth } from '../app/auth-context'
+import { useFestivalIdentity } from '../app/festival-context'
 import { useAction } from '../hooks/useResource'
 import { RequestState } from './RequestState'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +22,7 @@ export function BottomNav({
   actionRef: Ref<HTMLDivElement>
 }) {
   const { account, checkSession } = useAuth()
+  const { festival } = useFestivalIdentity()
   const navigate = useNavigate()
   const { pathname, key: locationKey } = useLocation()
   const menuAction = useAction()
@@ -73,7 +77,16 @@ export function BottomNav({
   const links = [
     { to: '/', label: t('nav.home'), icon: assets['221:412'].home, iconWidth: 22 },
     { to: '/map', label: t('nav.map'), icon: assets['221:412'].map, iconWidth: 24 },
-    { to: '/waiting', label: t('nav.waiting'), icon: assets['221:412'].waiting, iconWidth: 24.205 },
+    ...(festival.features.includes('WAITING')
+      ? [
+          {
+            to: '/waiting',
+            label: t('nav.waiting'),
+            icon: assets['221:412'].waiting,
+            iconWidth: 24.205,
+          },
+        ]
+      : []),
     {
       to: account ? '/admin' : '/menu',
       label: t('nav.menu'),

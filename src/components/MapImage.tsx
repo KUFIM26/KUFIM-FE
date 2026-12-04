@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { useFestival } from '../app/festival-context'
 import type { Floorplan } from '../apis/type'
 import type { Booth } from '../data/models'

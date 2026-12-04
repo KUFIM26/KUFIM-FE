@@ -12,14 +12,37 @@ export type FacilityType =
 export type PerformanceType = 'BAND' | 'DANCE' | 'ARTIST' | 'OTHER'
 export type NoticeCategory = 'URGENT' | 'PERFORMANCE' | 'SAFETY' | 'TRAFFIC' | 'INFO'
 export type Pin = { xPercent: number; yPercent: number }
-export type Festival = {
-  festivalId: number
+export type School = {
+  schoolId: number
+  slug: string
   name: string
-  /** 영어 값. 서버가 영어 저장을 지원하기 전에는 필드 자체가 없다. */
-  nameEn?: string | null
+  nameEn: string | null
+  logoUrl: string | null
+}
+/** 축제마다 켜고 끌 수 있는 기능. 계약: docs/backend-request-multi-festival.md */
+export type Feature = 'WAITING' | 'REPORT' | 'LOST_FOUND' | 'CONGESTION' | 'ENGLISH'
+export const FEATURES: Feature[] = ['WAITING', 'REPORT', 'LOST_FOUND', 'CONGESTION', 'ENGLISH']
+/** 목록에 쓰는 축제 요약 */
+export type FestivalSummary = {
+  festivalId: number
+  slug: string
+  school: School
+  name: string
+  nameEn: string | null
   location: string | null
   startAt: string
   endAt: string
+  isPublic: boolean
+  slogan: string | null
+  sloganEn: string | null
+  logoUrl: string | null
+  primaryColor: string | null
+  heroImageUrl: string | null
+}
+export type Festival = FestivalSummary & {
+  description: string | null
+  controlRoomPhone: string | null
+  features: Feature[]
   serverTime: string
   summary: {
     operatingBoothCount: number
@@ -27,6 +50,55 @@ export type Festival = {
     stageEntrySummary: { stageId: number; entryStatus: 'OPEN' | 'RESTRICTED' }[]
   }
 }
+export type AdminFestival = Festival & {
+  everPublished: boolean
+  /** 공개된 적이 있거나 방문자 기록이 있는 축제. 삭제할 때 이름 확인이 필요하다. */
+  realFestival: boolean
+}
+export type AdminSchool = School & { festivalCount: number; slugLocked: boolean }
+export type SchoolInput = {
+  slug: string
+  name: string
+  nameEn: string | null
+  logoUrl: string | null
+}
+export type FestivalInput = {
+  slug: string
+  name: string
+  nameEn: string | null
+  description: string | null
+  location: string | null
+  startAt: string
+  endAt: string
+  slogan: string | null
+  sloganEn: string | null
+  controlRoomPhone: string | null
+  logoUrl: string | null
+  primaryColor: string | null
+  heroImageUrl: string | null
+  features: Feature[]
+}
+export type AdminStage = {
+  stageId: number
+  name: string
+  nameEn: string | null
+  description: string | null
+  displayOrder: number
+  entryStatus: 'OPEN' | 'RESTRICTED'
+}
+export type StageInput = {
+  name: string
+  nameEn: string | null
+  description: string | null
+  displayOrder: number
+}
+export type FloorplanInput = {
+  imageUrl: string
+  imageUrlEn: string | null
+  width: number
+  height: number
+}
+export type UploadedImage = { imageUrl: string; width: number; height: number }
 export type Stage = {
   stageId: number
   festivalId?: number
@@ -45,6 +117,9 @@ export type Stage = {
 export type BoothDto = {
   boothId: number
   festivalId?: number
+  /** QR 진입(/w/:boothCode)에서 축제 경로로 이동할 때 쓴다. 코드 조회 응답에만 있다. */
+  schoolSlug?: string
+  festivalSlug?: string
   name: string
   nameEn?: string | null
   placeEn?: string | null
@@ -115,11 +190,38 @@ export type MapPin = Pin & {
   targetId: number
   name: string
 }
+export type AdminRole = 'SUPER_ADMIN' | 'SCHOOL_ADMIN' | 'FESTIVAL_ADMIN' | 'BOOTH_ADMIN'
 export type Account = {
   accountId: number
   name: string
-  role: 'SUPER_ADMIN' | 'BOOTH_ADMIN'
+  role: AdminRole
+  /** SCHOOL_ADMIN에게 배정된 학교. 그 외 역할은 빈 배열. */
+  schools: { schoolId: number; slug: string; name: string }[]
+  /** FESTIVAL_ADMIN에게 배정된 축제, BOOTH_ADMIN의 부스가 속한 축제. 그 외 역할은 빈 배열. */
+  festivals: { festivalId: number; slug: string; schoolSlug: string; name: string }[]
   managedBoothIds: number[]
+}
+export type AdminAccountView = {
+  accountId: number
+  loginId: string
+  name: string
+  role: AdminRole
+  active: boolean
+  managedSchoolIds: number[]
+  managedFestivalIds: number[]
+  managedBoothIds: number[]
+}
+export type AccountCreate = {
+  loginId: string
+  name: string
+  role: AdminRole
+  password: string
+  managedSchoolIds: number[]
+  managedFestivalIds: number[]
+  managedBoothIds: number[]
+}
+export type AccountChange = Partial<Omit<AccountCreate, 'loginId' | 'password'>> & {
+  active?: boolean
 }
 export type WaitingInput = {
   studentNumber: string
@@ -200,7 +302,6 @@ export type NoticeInput = {
   contentEn?: string | null
 }
 export type BoothInput = {
-  festivalId?: number
   name: string
   organizerType: OrganizerType
   period: 'DAY' | 'NIGHT'
@@ -214,7 +315,6 @@ export type BoothInput = {
   descriptionEn?: string | null
 }
 export type FacilityInput = {
-  festivalId?: number
   type: FacilityType
   name: string
   description: string
@@ -225,7 +325,6 @@ export type FacilityInput = {
   placeEn?: string | null
 }
 export type PerformanceInput = {
-  festivalId?: number
   stageId: number
   title: string
   type: PerformanceType

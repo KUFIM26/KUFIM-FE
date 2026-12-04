@@ -40,14 +40,14 @@ test('server data, actual festival days and detail fields replace mock content',
   page,
 }) => {
   await mockApi(page)
-  await page.goto('/')
+  await page.goto('/konkuk/2026-fall')
   await expect(page.getByRole('heading', { name: '서버 축제' })).toBeVisible()
   await expect(page.getByText('65개')).toHaveCount(0)
-  await page.goto('/performances')
+  await page.goto('/konkuk/2026-fall/performances')
   await expect(page.getByRole('button', { name: /DAY 3/ })).toBeVisible()
   await page.getByRole('link', { name: /서버 밴드/ }).click()
   await expect(page.getByText('서버 공연 소개')).toBeVisible()
-  await page.goto('/booths/facility-7')
+  await page.goto('/konkuk/2026-fall/booths/facility-7')
   await expect(page.getByRole('heading', { name: '공학관 화장실' })).toBeVisible()
 })
 
@@ -83,7 +83,7 @@ test('login protects admin route, errors stay visible, saves carry CSRF and pers
   page,
 }) => {
   const state = await mockApi(page)
-  await page.goto('/admin/notices/new')
+  await page.goto('/konkuk/2026-fall/admin/notices/new')
   await expect(page).toHaveURL(/admin\/login/)
   await page.getByLabel('아이디', { exact: true }).fill('admin')
   await page.getByLabel('비밀번호', { exact: true }).fill('wrong')
@@ -91,15 +91,17 @@ test('login protects admin route, errors stay visible, saves carry CSRF and pers
   await expect(page.getByRole('alert')).toContainText('로그인 정보를')
   await page.getByLabel('비밀번호', { exact: true }).fill('valid-password')
   await page.getByRole('button', { name: '로그인', exact: true }).click()
-  await expect(page).toHaveURL('/')
+  // 로그인하면 막혔던 화면으로 바로 돌아간다.
+  await expect(page).toHaveURL('/konkuk/2026-fall/admin/notices/new')
+  await page.goto('/konkuk/2026-fall')
   await page
     .getByRole('navigation', { name: '주 메뉴' })
     .getByRole('link', { name: '전체 보기' })
     .click()
-  await expect(page).toHaveURL('/admin')
+  await expect(page).toHaveURL('/konkuk/2026-fall/admin')
   await page.getByRole('link', { name: '공지사항 등록', exact: true }).click()
   await page.getByRole('link', { name: '공지 등록하기', exact: true }).click()
-  await expect(page).toHaveURL('/admin/notices/new')
+  await expect(page).toHaveURL('/konkuk/2026-fall/admin/notices/new')
   await page.getByRole('button', { name: '안내', exact: true }).click()
   await page.getByLabel('공지 제목', { exact: true }).fill('새 공지')
   await page.getByRole('textbox', { name: '공지 내용', exact: true }).fill('DB에 보낼 내용')
@@ -121,14 +123,14 @@ test('booth admin can operate assigned waiting, cannot open content management',
   page,
 }) => {
   await mockApi(page, { loggedIn: true, role: 'BOOTH_ADMIN' })
-  await page.goto('/admin/notices')
+  await page.goto('/konkuk/2026-fall/admin/notices')
   await expect(page).toHaveURL(/admin\/waiting$/)
   await expect(page.getByRole('link', { name: '테스트 부스', exact: true })).toBeVisible()
 })
 
 test('queue call, enter and settings use real contract', async ({ page }) => {
   const state = await mockApi(page, { loggedIn: true, active: true })
-  await page.goto('/admin/waiting/7')
+  await page.goto('/konkuk/2026-fall/admin/waiting/7')
   await page.getByRole('button', { name: '호출하기' }).click()
   await expect(page.getByText(/호출완료 \/ 호출한지/)).toBeVisible()
   await page.getByRole('button', { name: '입장 완료', exact: true }).click()
@@ -144,7 +146,7 @@ test('queue call, enter and settings use real contract', async ({ page }) => {
 
 test('notifications persist read state', async ({ page }) => {
   const state = await mockApi(page)
-  await page.goto('/notifications')
+  await page.goto('/konkuk/2026-fall/notifications')
   await page.getByRole('button', { name: '전체 읽음' }).click()
   await expect(page.getByText('읽지 않은 알림 0개')).toHaveText('읽지 않은 알림 0개')
   await page.reload()
@@ -156,9 +158,9 @@ test('empty DB stays empty and API outage offers retry without fabricated data',
   page,
 }) => {
   await mockApi(page, { empty: true })
-  await page.goto('/booths')
+  await page.goto('/konkuk/2026-fall/booths')
   await expect(page.getByText('해당하는 부스가 없어요.')).toBeVisible()
-  await page.route('**/api/v1/booths', (route) => route.abort('failed'))
+  await page.route('**/api/v1/festivals/1/booths', (route) => route.abort('failed'))
   await page.reload()
   await expect(page.getByRole('alert')).toContainText('서버에 연결하지 못했습니다')
   await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible()
@@ -166,7 +168,7 @@ test('empty DB stays empty and API outage offers retry without fabricated data',
 
 test('session expiry returns to login and preserves visitor token', async ({ page }) => {
   const state = await mockApi(page, { loggedIn: true })
-  await page.goto('/admin/notices/new')
+  await page.goto('/konkuk/2026-fall/admin/notices/new')
   await page.getByLabel('공지 제목', { exact: true }).fill('만료 테스트')
   await page.getByRole('textbox', { name: '공지 내용', exact: true }).fill('내용')
   const token = await page.evaluate(() => localStorage.getItem('kufim.clientToken'))

@@ -99,11 +99,19 @@ const params = ({ category, status, q, page = 0 }: LostItemQuery) => ({
 })
 
 export const lostItemApi = {
-  list: (query: LostItemQuery) =>
-    unwrap(api.get<ApiResponse<LostItemPage<LostItem>>>('/lost-items', { params: params(query) })),
+  list: (festivalId: number, query: LostItemQuery) =>
+    unwrap(
+      api.get<ApiResponse<LostItemPage<LostItem>>>(`/festivals/${festivalId}/lost-items`, {
+        params: params(query),
+      }),
+    ),
   find: (id: string) => unwrap(api.get<ApiResponse<LostItem>>(path(id))),
-  adminList: (query: LostItemQuery) =>
-    unwrap(api.get<ApiResponse<AdminLostItemPage>>('/admin/lost-items', { params: params(query) })),
+  adminList: (festivalId: number, query: LostItemQuery) =>
+    unwrap(
+      api.get<ApiResponse<AdminLostItemPage>>(`/admin/festivals/${festivalId}/lost-items`, {
+        params: params(query),
+      }),
+    ),
   adminFind: (id: string) => unwrap(api.get<ApiResponse<AdminLostItem>>(path(id, true))),
   uploadImage: (file: Blob) => {
     const body = new FormData()
@@ -116,8 +124,10 @@ export const lostItemApi = {
       }),
     )
   },
-  create: (input: LostItemInput) =>
-    unwrap(api.post<ApiResponse<AdminLostItem>>('/admin/lost-items', input)),
+  create: (festivalId: number, input: LostItemInput) =>
+    unwrap(
+      api.post<ApiResponse<AdminLostItem>>(`/admin/festivals/${festivalId}/lost-items`, input),
+    ),
   update: (id: string, input: Partial<LostItemInput>) =>
     unwrap(api.patch<ApiResponse<AdminLostItem>>(path(id, true), input)),
   giveBack: (id: string, input: LostItemReturnInput) =>

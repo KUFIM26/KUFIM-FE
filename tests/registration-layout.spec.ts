@@ -5,7 +5,7 @@ test('registration sheet stays at the bottom and scrolls internally on small scr
   page,
 }) => {
   await mockApi(page)
-  await page.goto('/waiting/register/7')
+  await page.goto('/konkuk/2026-fall/waiting/register/7')
   const sheet = page.getByRole('region', { name: '웨이팅 접수' })
   const submit = page.getByRole('button', { name: '웨이팅 접수하기', exact: true })
   await expect(sheet).toBeVisible()
@@ -43,7 +43,7 @@ test('keyboard viewport keeps input and submission visible without moving the do
   page,
 }) => {
   await mockApi(page)
-  await page.goto('/waiting/register/7')
+  await page.goto('/konkuk/2026-fall/waiting/register/7')
   const sheet = page.getByRole('region', { name: '웨이팅 접수' })
   await expect(sheet).toBeVisible()
   const phone = page.getByRole('textbox', { name: '전화번호', exact: true })

@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { ko } from './ko'
 import { en } from './en'
+import { isAdminPath } from '../router/paths'
 
 export type Language = 'ko' | 'en'
 export const languages: Language[] = ['ko', 'en']
@@ -19,7 +20,7 @@ export function preferredLanguage(): Language {
 }
 /** 관리자 화면은 항상 한국어다. 방문자 화면으로 나오면 고른 언어로 돌아간다. */
 export const languageFor = (pathname: string): Language =>
-  pathname === '/admin' || pathname.startsWith('/admin/') ? 'ko' : preferredLanguage()
+  isAdminPath(pathname) ? 'ko' : preferredLanguage()
 
 export function applyLanguage(language: Language) {
   document.documentElement.lang = language

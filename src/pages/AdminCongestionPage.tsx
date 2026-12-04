@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useFestival } from '../app/festival-context'
+import { useNavigate } from '../router/festival-path'
+import { useFestival, useFestivalId } from '../app/festival-context'
 import { Page, BottomActions } from '../components/layout'
 import { Button, Card, EmptyState } from '../components/ui'
 import { RequestState } from '../components/RequestState'
@@ -47,12 +47,13 @@ export default function AdminCongestionPage() {
   const [message, setMessage] = useState('')
   const action = useAction()
   const navigate = useNavigate()
+  const festivalId = useFestivalId()
   const loader = useCallback(
     () => (stageId ? congestionApi.zones(stageId) : Promise.resolve([])),
     [stageId],
   )
   const resource = useResource(loader, 15000)
-  useTopic('/topic/congestion', resource.refresh)
+  useTopic(`/topic/festivals/${festivalId}/congestion`, resource.refresh)
   const zones = (resource.data ?? [])
     .filter((zone) => zone.active)
     .sort((a, b) => a.displayOrder - b.displayOrder)
@@ -198,7 +199,7 @@ export default function AdminCongestionPage() {
         <Button
           disabled={action.pending || !changed.length || !!resource.error}
           onClick={save}
-          className="!min-h-12 !rounded-[13px] !bg-[#1d8a45] !bg-none !py-2 !text-base !font-extrabold"
+          className="!min-h-12 !rounded-[13px] !bg-[var(--brand-strong,#1d8a45)] !bg-none !py-2 !text-base !font-extrabold"
         >
           {action.pending ? '저장 중…' : '저장하기'}
         </Button>

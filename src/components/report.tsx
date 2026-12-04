@@ -1,6 +1,6 @@
 import { useId, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { Asset, Button, Card } from './ui'
 import { reportLabels, reportSteps, reportCategories } from '../apis/report'
 import type { Report, ReportStatus } from '../apis/report'

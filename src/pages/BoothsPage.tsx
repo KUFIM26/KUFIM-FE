@@ -5,7 +5,8 @@ import { pollEvery, useRealtimeConnected, useTopic } from '../apis/realtime'
 import { useResource } from '../hooks/useResource'
 import { RequestState } from '../components/RequestState'
 import { boothView, facilityView } from '../apis/adapters'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { useFestival } from '../app/festival-context'
 import { BottomActions, Page } from '../components/layout'
 import { BoothRow, FacilityFilters, MapImage, WaitingNumbers } from '../components/festival'
@@ -108,6 +109,7 @@ export function BoothDetailPage() {
   const resource = useResource(loader, facility ? 0 : pollEvery(connected, 15000))
   useTopic(id && !facility ? `/topic/booth/${id}/waiting` : null, resource.refresh)
   const { t } = useTranslation()
+  const { ended, has } = useFestival()
   const booth = resource.data
   if (!booth)
     return (
@@ -143,7 +145,7 @@ export function BoothDetailPage() {
         <Link to="/map" aria-label={t('booths.viewOnMap')} className="block">
           <MapImage variant="mini" className="h-[260px] rounded-xl" focus={booth.position} />
         </Link>
-        {booth.waitingEnabled && (
+        {booth.waitingEnabled && has('WAITING') && !ended && (
           <>
             <p className="text-center text-sm text-muted">{t('booths.visitToScan')}</p>
             <Link to="/waiting/scan" className="primary-button green-gradient">

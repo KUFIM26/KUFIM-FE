@@ -24,7 +24,7 @@ test('notification rows match Figma and opening one marks only that item read', 
       readAt: '2026-09-30T14:05:00+09:00',
     },
   ]
-  await page.goto('/notifications')
+  await page.goto('/konkuk/2026-fall/notifications')
   const list = page.getByRole('list', { name: '알림 목록' })
   await expect(list.locator('li')).toHaveCount(4)
   await expect(list.getByLabel('읽지 않음', { exact: true })).toHaveCount(2)
@@ -49,7 +49,7 @@ test('notification rows match Figma and opening one marks only that item read', 
   await expect(page).toHaveURL(/notices\/4$/)
   expect(state.notifications[0].readAt).not.toBeNull()
   expect(state.notifications[1].readAt).toBeNull()
-  await page.goto('/notifications')
+  await page.goto('/konkuk/2026-fall/notifications')
   await expect(page.getByLabel('읽지 않음', { exact: true })).toHaveCount(1)
 })
 
@@ -61,7 +61,7 @@ test('failed read keeps the notification unread and stays on the list', async ({
       json: { success: false, data: null, error: { code: 'C999', message: '읽음 처리 실패' } },
     }),
   )
-  await page.goto('/notifications')
+  await page.goto('/konkuk/2026-fall/notifications')
   await page.getByRole('list', { name: '알림 목록' }).getByRole('link').click()
   await expect(page.getByRole('alert')).toHaveText('읽음 처리 실패')
   await expect(page).toHaveURL(/notifications$/)
@@ -76,11 +76,11 @@ test('direct entry and reload keep the Figma notification frame while the catalo
   let gate = new Promise<void>((resolve) => {
     release = resolve
   })
-  await page.route('**/api/v1/festival', async (route) => {
+  await page.route('**/api/v1/schools/konkuk/festivals/2026-fall', async (route) => {
     await gate
     await route.fallback()
   })
-  await page.goto('/notifications')
+  await page.goto('/konkuk/2026-fall/notifications')
   const heading = page.getByRole('heading', { name: '알림함', exact: true })
   const main = page.locator('#main-content')
   const frame = () =>
@@ -120,7 +120,7 @@ test('direct entry and reload keep the Figma notification frame while the catalo
 
   // A direct link must return home even without a prior in-app history entry.
   await page.getByRole('button', { name: '뒤로 가기' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/konkuk/2026-fall')
   await page.getByRole('link', { name: '알림함', exact: true }).click()
   await expect(page.getByRole('list', { name: '알림 목록' })).toBeVisible()
   expect(await frame()).toEqual(initial)
@@ -131,12 +131,12 @@ test('direct entry and reload keep the Figma notification frame while the catalo
 test('catalog failure and retry keep the notification header and surface', async ({ page }) => {
   await mockApi(page)
   const fail = (route: import('@playwright/test').Route) => route.abort('failed')
-  await page.route('**/api/v1/festival', fail)
-  await page.goto('/notifications')
+  await page.route('**/api/v1/schools/konkuk/festivals/2026-fall', fail)
+  await page.goto('/konkuk/2026-fall/notifications')
   await expect(page.getByRole('alert')).toContainText('서버에 연결하지 못했습니다')
   await expect(page.getByRole('heading', { name: '알림함', exact: true })).toBeVisible()
   await expect(page.locator('#main-content')).toHaveClass(/notifications-page/)
-  await page.unroute('**/api/v1/festival', fail)
+  await page.unroute('**/api/v1/schools/konkuk/festivals/2026-fall', fail)
   await page.getByRole('button', { name: '다시 시도', exact: true }).click()
   await expect(page.getByRole('list', { name: '알림 목록' })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
@@ -144,7 +144,7 @@ test('catalog failure and retry keep the notification header and surface', async
 
 test('home bell shows the unread dot only while unread notifications remain', async ({ page }) => {
   const state = await mockApi(page)
-  await page.goto('/')
+  await page.goto('/konkuk/2026-fall')
   const bell = page.getByRole('link', { name: '알림함', exact: true })
   await expect(bell).toHaveAttribute('data-unread', 'true')
   await bell.click()
@@ -152,7 +152,7 @@ test('home bell shows the unread dot only while unread notifications remain', as
   await expect(page.getByLabel('읽지 않음', { exact: true })).toHaveCount(0)
   expect(state.notifications.every((n) => n.readAt)).toBe(true)
   await page.getByRole('button', { name: '뒤로 가기' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/konkuk/2026-fall')
   await expect(bell).not.toHaveAttribute('data-unread', 'true')
 
   await page.reload()

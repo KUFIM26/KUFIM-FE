@@ -87,7 +87,11 @@ async function lostItems(page: import('@playwright/test').Page, admin = false) {
   await page.route('**/api/v1/**lost-items**', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
-    const path = url.pathname.replace('/api/v1', '')
+    // 축제 경로를 떼어 아래 분기를 축제와 무관하게 쓴다.
+    const path = url.pathname
+      .replace('/api/v1', '')
+      .replace(/^\/admin\/festivals\/1(?=\/)/, '/admin')
+      .replace(/^\/festivals\/1(?=\/)/, '')
     const method = request.method()
     calls.push(`${method} ${path}`)
     const ok = (data: unknown, status = 200) =>
@@ -179,7 +183,7 @@ const fits = (page: import('@playwright/test').Page) =>
 
 test('visitor: list, filters, private photo, returned items stay closed', async ({ page }) => {
   const { queries } = await lostItems(page)
-  await page.goto('/menu')
+  await page.goto('/konkuk/2026-fall/menu')
   await page.getByRole('link', { name: '분실물센터' }).click()
   await expect(page.getByRole('heading', { name: '검은색 에어팟 케이스' })).toBeVisible()
   await expect(page.getByText('습득물 2건')).toBeVisible()
@@ -210,14 +214,14 @@ test('visitor: list, filters, private photo, returned items stay closed', async 
   )
   await page.screenshot({ path: 'test-results/lost-l3.png', fullPage: true })
 
-  await page.goto('/lost-found/1')
+  await page.goto('/konkuk/2026-fall/lost-found/1')
   await expect(page.locator('.lost-photo img')).toBeVisible()
   await expect(page.getByText('11.11. 17:40', { exact: true })).toBeVisible()
   expect(await fits(page)).toBe(true)
   await page.screenshot({ path: 'test-results/lost-l2.png', fullPage: true })
 
   // 주소로 직접 들어와도 인계 완료된 물건의 내용은 보이지 않는다.
-  await page.goto('/lost-found/3')
+  await page.goto('/konkuk/2026-fall/lost-found/3')
   await expect(page.getByText('찾을 수 없는 습득물이에요')).toBeVisible()
   await expect(page.getByText('회색 에코백')).toHaveCount(0)
 })
@@ -226,7 +230,7 @@ test('visitor: search waits for two characters and empty state leads to a report
   page,
 }) => {
   const { queries } = await lostItems(page)
-  await page.goto('/lost-found')
+  await page.goto('/konkuk/2026-fall/lost-found')
   await expect(page.getByText('습득물 2건')).toBeVisible()
   const before = queries.length
   await page.getByRole('searchbox', { name: '습득물 검색' }).fill('버')
@@ -245,7 +249,7 @@ test('admin: register with a photo, hand over, reveal contact, reopen and delete
   page,
 }) => {
   const { items, calls } = await lostItems(page, true)
-  await page.goto('/admin')
+  await page.goto('/konkuk/2026-fall/admin')
   await page.getByRole('link', { name: '분실물센터 관리' }).click()
   await expect(page.getByText('검은색 에어팟 케이스')).toBeVisible()
   await expect(page.locator('.report-count-number')).toHaveText(['02', '01', '03'])
@@ -279,7 +283,7 @@ test('admin: register with a photo, hand over, reveal contact, reopen and delete
   expect(await fits(page)).toBe(true)
   await page.screenshot({ path: 'test-results/lost-a2-filled.png', fullPage: true })
   const created = page.waitForRequest(
-    (r) => r.method() === 'POST' && r.url().endsWith('/admin/lost-items'),
+    (r) => r.method() === 'POST' && r.url().endsWith('/admin/festivals/1/lost-items'),
   )
   await submit.click()
   expect((await created).postDataJSON()).toMatchObject({
@@ -323,14 +327,14 @@ test('admin: register with a photo, hand over, reveal contact, reopen and delete
 
 test('admin: editing keeps the stored photo unless it is changed or removed', async ({ page }) => {
   await lostItems(page, true)
-  await page.goto('/admin/lost-items/1/edit')
+  await page.goto('/konkuk/2026-fall/admin/lost-items/1/edit')
   await expect(page.getByPlaceholder('30자 이내').first()).toHaveValue('검은색 에어팟 케이스')
   await expect(page.locator('input[type=datetime-local]')).toHaveValue('2026-11-11T17:40')
   const kept = page.waitForRequest((r) => r.method() === 'PATCH')
   await page.getByRole('button', { name: '저장하기' }).click()
   expect((await kept).postDataJSON()).not.toHaveProperty('imageKey')
 
-  await page.goto('/admin/lost-items/1/edit')
+  await page.goto('/konkuk/2026-fall/admin/lost-items/1/edit')
   await page.getByRole('button', { name: '사진 지우기' }).click()
   await expect(page.getByText('사진 추가')).toBeVisible()
   const removed = page.waitForRequest((r) => r.method() === 'PATCH')

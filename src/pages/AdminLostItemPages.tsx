@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useFestivalId } from '../app/festival-context'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
+import { useNavigate } from '../router/festival-path'
 import { BottomActions, Page } from '../components/layout'
 import { Button, Card, Chips, ConfirmDialog, EmptyState } from '../components/ui'
 import { RequestState } from '../components/RequestState'
@@ -35,9 +38,10 @@ export function AdminLostItemListPage() {
   const [category, setCategory] = useState<LostItemCategory | ''>('')
   const [status, setStatus] = useState<LostItemStatus | ''>('')
   const [page, setPage] = useState(0)
+  const festivalId = useFestivalId()
   const loader = useCallback(
-    () => lostItemApi.adminList({ category, status, page }),
-    [category, status, page],
+    () => lostItemApi.adminList(festivalId, { category, status, page }),
+    [festivalId, category, status, page],
   )
   const resource = useResource(loader, 10000)
   const data = resource.data
@@ -190,6 +194,7 @@ function ItemForm({ item }: { item: AdminLostItem | null }) {
     setForm((f) => ({ ...f, [key]: value }))
   const sensitive = !!form.category && sensitiveCategories.includes(form.category)
   const shown = photo.url
+  const festivalId = useFestivalId()
   const pick = async (file?: File) => {
     if (!file) return
     setPhotoError('')
@@ -223,7 +228,7 @@ function ItemForm({ item }: { item: AdminLostItem | null }) {
       }
       const saved = item
         ? await lostItemApi.update(String(item.lostItemId), input)
-        : await lostItemApi.create(input)
+        : await lostItemApi.create(festivalId, input)
       navigate(`/admin/lost-items/${saved.lostItemId}`, { replace: true })
     })
   }

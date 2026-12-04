@@ -1,6 +1,6 @@
 import { useFestival } from '../app/festival-context'
 import { festivalDays, localized, performanceDays, seoulDate } from '../apis/adapters'
-import { Link } from 'react-router-dom'
+import { Link } from '../router/festival-nav'
 import { useTranslation } from 'react-i18next'
 import { useLabel } from '../i18n/label'
 import { Asset, Card, EmptyState, Tabs } from './ui'
@@ -19,20 +19,16 @@ export function EmergencyBanner({
 }) {
   const { t } = useTranslation()
   if (!notice) return null
-  const to = admin
-    ? `/admin/notices/${notice?.id || 'urgent'}/edit`
-    : `/notices/${notice?.id || 'urgent'}`
+  const to = admin ? `/admin/notices/${notice.id}/edit` : `/notices/${notice.id}`
   return (
     <div className="red-gradient flex min-h-[61px] items-center gap-3 rounded-xl p-3 text-white shadow-card">
       <Asset src={assets['17:303'].imgVector2} />
       <Link to={to} className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <strong className="text-base">{t('home.urgentNotice')}</strong>
-          <span className="text-xs font-medium">{notice?.date || '09.30. 18:32'}</span>
+          <span className="text-xs font-medium">{notice.date}</span>
         </div>
-        <p className="mt-1 text-xs font-bold">
-          {notice?.title || '우천으로 인한 야간 부스 운영 시간 조정 안내'}
-        </p>
+        <p className="mt-1 text-xs font-bold">{notice.title}</p>
       </Link>
       {dismiss ? (
         <button type="button" aria-label={t('home.closeUrgent')} onClick={dismiss}>
