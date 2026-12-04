@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { FestivalSummary, School } from '../apis/type'
 import { isNotFound } from '../apis/axios'
@@ -12,7 +12,7 @@ import { NotFoundPage, Page } from '../components/layout'
 import { Badge, EmptyState, SectionTitle } from '../components/ui'
 import { RequestState } from '../components/RequestState'
 import { LanguageToggle } from '../components/LanguageToggle'
-import { festivalPath } from '../router/paths'
+import { ALL_FESTIVALS, festivalPath } from '../router/paths'
 
 const phaseTone: Record<Phase, 'green' | 'orange' | 'gray'> = {
   ongoing: 'green',
@@ -125,11 +125,26 @@ function FestivalSections({
   )
 }
 
-/** `/` — 공개된 모든 축제 */
+/**
+ * 주소 뒤에 아무것도 없이 들어왔을 때 바로 보낼 축제.
+ * 진행 중인 축제가 하나면 그곳으로, 진행 중인 축제가 없고 예정된 축제가 하나면 그곳으로 보낸다.
+ * 고를 것이 여럿이거나 지난 축제뿐이면 목록을 보여 준다.
+ */
+function defaultFestival(festivals: FestivalSummary[]) {
+  const ongoing = festivals.filter((f) => phaseOf(f) === 'ongoing')
+  if (ongoing.length) return ongoing.length === 1 ? ongoing[0] : null
+  const upcoming = festivals.filter((f) => phaseOf(f) === 'upcoming')
+  return upcoming.length === 1 ? upcoming[0] : null
+}
+
+/** `/` — 열려 있는 축제가 하나면 그 축제로, 아니면 공개된 모든 축제. `/?all`은 항상 목록이다. */
 export function FestivalPickerPage() {
   const { t } = useTranslation()
+  const [params] = useSearchParams()
   const loader = useCallback(async () => (await useFestivalApi.findAll()).data.data, [])
   const resource = useResource(loader)
+  const target = !params.has('all') && resource.data ? defaultFestival(resource.data) : null
+  if (target) return <Navigate to={festivalPath(target.school.slug, target.slug)} replace />
   return (
     <Page title={t('picker.title')} plain action={<LanguageToggle />}>
       <div className="page-pad">
@@ -176,7 +191,7 @@ export function SchoolPage() {
   return (
     <Page
       title={school ? t('picker.schoolFestivals', { school: name }) : t('picker.title')}
-      back="/"
+      back={ALL_FESTIVALS}
       action={<LanguageToggle />}
     >
       <div className="page-pad">
@@ -198,7 +213,7 @@ export function SchoolPage() {
               schoolLinks={false}
               emptyText={t('picker.schoolEmpty')}
             />
-            <Link to="/" className="self-center text-xs text-brand underline">
+            <Link to={ALL_FESTIVALS} className="self-center text-xs text-brand underline">
               {t('picker.allFestivals')}
             </Link>
           </>
