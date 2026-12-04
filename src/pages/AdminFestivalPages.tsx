@@ -461,7 +461,7 @@ function FestivalForm({
             >
               '{festival.name}'을(를) 삭제할까요?
               <br />
-              부스, 공연, 공지, 도면이 함께 삭제되며 되돌릴 수 없습니다.
+              부스, 공연, 공지, 지도, 신고, 습득물이 함께 지워지며 되돌릴 수 없습니다.
             </ConfirmDialog>
           )}
         </>
@@ -520,7 +520,11 @@ function RealFestivalDeleteDialog({
       <div className="my-3 text-center text-sm">
         '{festival.name}'에는 공개 이력이나 방문자 기록(웨이팅, 신고)이 있습니다.
         <br />
-        삭제하면 모든 기록이 사라지고 되돌릴 수 없습니다.
+        이 축제의 부스·공연·공지·지도·신고·습득물이 모두 지워집니다.
+        <br />
+        <strong>
+          웨이팅의 전화번호·학번과 신고의 전화번호도 함께 지워지고 되돌릴 수 없습니다.
+        </strong>
         <br />
         <strong>
           {festival.isPublic
@@ -530,7 +534,7 @@ function RealFestivalDeleteDialog({
       </div>
       {deleting && (
         <label className="mb-3 flex flex-col gap-2 text-left text-xs font-medium">
-          삭제하려면 축제 이름을 그대로 입력하세요.
+          지우려면 축제 이름을 그대로 입력해 주세요.
           <input
             className="form-control report-control"
             autoComplete="off"
