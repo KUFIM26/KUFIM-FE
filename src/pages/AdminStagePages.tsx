@@ -10,8 +10,8 @@ import { congestionApi } from '../hooks/useCongestionApi'
 import type { CongestionZone } from '../hooks/useCongestionApi'
 import { useAction, useResource } from '../hooks/useResource'
 import { NotFoundPage, Page } from '../components/layout'
-import { Button, Card, ConfirmDialog, EmptyState, SectionTitle } from '../components/ui'
-import { Badge, Field, SaveBar } from '../components/admin'
+import { Badge, Button, Card, ConfirmDialog, EmptyState, SectionTitle } from '../components/ui'
+import { Field, SaveBar, Switch } from '../components/admin'
 import { RequestState } from '../components/RequestState'
 
 const byOrder = <T extends { displayOrder: number }>(items: T[]) =>
@@ -238,7 +238,7 @@ function ZoneEditor({ stageId }: { stageId: number }) {
               className="flex items-center gap-2 border-b border-[#eee] px-4 py-3 last:border-0"
             >
               <input
-                className="min-w-0 flex-1 rounded-lg bg-[#f6f6f6] px-2 py-1.5 text-sm font-medium"
+                className="min-w-0 flex-1 rounded-[13px] bg-[#f6f6f6] px-3 py-2 text-sm font-medium shadow-[inset_0_0_0_1px_#e6e6e6]"
                 aria-label={`${zone.name} 구역 이름`}
                 maxLength={30}
                 defaultValue={zone.name}
@@ -249,17 +249,15 @@ function ZoneEditor({ stageId }: { stageId: number }) {
                   else e.target.value = zone.name
                 }}
               />
-              <label className="flex shrink-0 items-center gap-1 text-xs font-medium">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-[var(--color-brand)]"
+              <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-medium">
+                사용
+                <Switch
                   checked={zone.active}
                   disabled={action.pending}
                   onChange={(e) =>
                     run(() => stageAdminApi.updateZone(zone.zoneId, { active: e.target.checked }))
                   }
                 />
-                사용
               </label>
               <button
                 type="button"

@@ -9,15 +9,15 @@ import type { Phase } from '../data/festival-phase'
 import { useFestivalApi } from '../hooks/useFestivalApi'
 import { useResource } from '../hooks/useResource'
 import { NotFoundPage, Page } from '../components/layout'
-import { EmptyState, SectionTitle } from '../components/ui'
+import { Badge, EmptyState, SectionTitle } from '../components/ui'
 import { RequestState } from '../components/RequestState'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { festivalPath } from '../router/paths'
 
-const phaseStyle: Record<Phase, string> = {
-  ongoing: 'bg-[#12aa49] text-white',
-  upcoming: 'bg-[#ff8b3d] text-white',
-  ended: 'bg-[#e3e3e3] text-[#383838]',
+const phaseTone: Record<Phase, 'green' | 'orange' | 'gray'> = {
+  ongoing: 'green',
+  upcoming: 'orange',
+  ended: 'gray',
 }
 
 function FestivalCard({ festival }: { festival: FestivalSummary }) {
@@ -51,11 +51,7 @@ function FestivalCard({ festival }: { festival: FestivalSummary }) {
             <h3 className="min-w-0 truncate text-base font-bold">
               {localized(festival.name, festival.nameEn)}
             </h3>
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${phaseStyle[phase]}`}
-            >
-              {t(`picker.${phase}`)}
-            </span>
+            <Badge tone={phaseTone[phase]}>{t(`picker.${phase}`)}</Badge>
           </div>
           <p className="mt-1 text-xs font-medium">
             {periodText(festival)}
@@ -138,8 +134,7 @@ export function FestivalPickerPage() {
     <Page title={t('picker.title')} plain action={<LanguageToggle />}>
       <div className="page-pad">
         <div>
-          <p className="text-xs font-bold text-brand">KUFIM</p>
-          <h2 className="mt-1 text-xl font-bold">{t('picker.heading')}</h2>
+          <h2 className="text-xl font-bold">{t('picker.heading')}</h2>
           <p className="mt-1.5 text-sm text-muted">{t('picker.lead')}</p>
         </div>
         <RequestState
@@ -150,7 +145,7 @@ export function FestivalPickerPage() {
         {resource.data && (
           <FestivalSections festivals={resource.data} schoolLinks emptyText={t('picker.empty')} />
         )}
-        <Link to="/admin" className="self-center text-xs font-medium text-[#8a8a8a] underline">
+        <Link to="/admin" className="self-center text-xs text-brand underline">
           {t('picker.adminLogin')}
         </Link>
       </div>
@@ -203,7 +198,7 @@ export function SchoolPage() {
               schoolLinks={false}
               emptyText={t('picker.schoolEmpty')}
             />
-            <Link to="/" className="self-center text-xs font-bold text-brand underline">
+            <Link to="/" className="self-center text-xs text-brand underline">
               {t('picker.allFestivals')}
             </Link>
           </>

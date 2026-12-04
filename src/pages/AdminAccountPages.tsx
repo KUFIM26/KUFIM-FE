@@ -14,8 +14,8 @@ import type {
 import { useBoothApi } from '../hooks/useBoothApi'
 import { useAction, useResource } from '../hooks/useResource'
 import { NotFoundPage, Page } from '../components/layout'
-import { Card, EmptyState, SectionTitle } from '../components/ui'
-import { Badge, Field, SaveBar } from '../components/admin'
+import { Badge, Card, EmptyState, SectionTitle } from '../components/ui'
+import { CheckRow, Field, SaveBar, Select, Switch } from '../components/admin'
 import { RequestState } from '../components/RequestState'
 
 const PASSWORD_MIN = 12
@@ -161,24 +161,19 @@ function CheckList<T>({
   return (
     <Card className="max-h-64 overflow-y-auto">
       {items.map((item) => (
-        <label
+        <CheckRow
           key={id(item)}
-          className="flex items-center gap-3 border-b border-[#eee] px-4 py-3 text-sm font-medium last:border-0"
+          checked={selected.includes(id(item))}
+          onChange={(e) =>
+            onChange(
+              e.target.checked
+                ? [...selected, id(item)]
+                : selected.filter((value) => value !== id(item)),
+            )
+          }
         >
-          <input
-            type="checkbox"
-            className="size-5 accent-[var(--color-brand)]"
-            checked={selected.includes(id(item))}
-            onChange={(e) =>
-              onChange(
-                e.target.checked
-                  ? [...selected, id(item)]
-                  : selected.filter((value) => value !== id(item)),
-              )
-            }
-          />
           {label(item)}
-        </label>
+        </CheckRow>
       ))}
     </Card>
   )
@@ -297,8 +292,7 @@ function AccountForm({
           />
         </Field>
         <Field label="역할" hint={self ? '자기 계정의 역할은 바꿀 수 없습니다.' : undefined}>
-          <select
-            className="form-control"
+          <Select
             disabled={self}
             value={role}
             onChange={(e) => setRole(e.target.value as AdminRole)}
@@ -308,7 +302,7 @@ function AccountForm({
                 {roleLabels[value]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         {role === 'SCHOOL_ADMIN' && (
           <div className="form-field">
@@ -339,8 +333,7 @@ function AccountForm({
         {role === 'BOOTH_ADMIN' && (
           <div className="form-field">
             <SectionTitle>맡을 부스</SectionTitle>
-            <select
-              className="form-control"
+            <Select
               aria-label="부스를 고를 축제"
               value={boothFestivalId}
               onChange={(e) => setBoothFestivalId(Number(e.target.value))}
@@ -350,7 +343,7 @@ function AccountForm({
                   {festivalLabel(f)}
                 </option>
               ))}
-            </select>
+            </Select>
             <RequestState
               loading={booths.loading}
               error={booths.error}
@@ -372,20 +365,20 @@ function AccountForm({
           </div>
         )}
         {item && !self && (
-          <Card className="flex items-center justify-between gap-3 p-4">
-            <span>
-              <strong className="block text-sm">계정 사용</strong>
-              <span className="text-xs font-medium text-[#6b6b6b]">
-                끄면 로그인할 수 없고, 로그인 중이면 바로 로그아웃됩니다.
+          <Card className="report-value">
+            <label className="flex cursor-pointer items-center justify-between gap-3">
+              <span>
+                <b className="block text-sm">계정 사용</b>
+                <span className="mt-1 block text-[11px] font-medium text-[#6b6b6b]">
+                  끄면 로그인할 수 없고, 로그인 중이면 바로 로그아웃됩니다.
+                </span>
               </span>
-            </span>
-            <input
-              type="checkbox"
-              aria-label="계정 사용"
-              className="size-5 shrink-0 accent-[var(--color-brand)]"
-              checked={active}
-              onChange={(e) => setActive(e.target.checked)}
-            />
+              <Switch
+                aria-label="계정 사용"
+                checked={active}
+                onChange={(e) => setActive(e.target.checked)}
+              />
+            </label>
           </Card>
         )}
         {formError && (

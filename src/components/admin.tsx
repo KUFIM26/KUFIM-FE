@@ -1,7 +1,9 @@
-import { useId, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useState } from 'react'
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
 import { BottomActions } from './layout'
-import { Button, SectionTitle } from './ui'
+import { Asset, Button, SectionTitle } from './ui'
+import { figmaAssets as assets } from '../data/figma-assets'
+import { reportAssets } from '../data/report-design'
 import { IMAGE_MAX_BYTES, IMAGE_TYPES, uploadImage } from '../apis/admin'
 import type { UploadedImage } from '../apis/type'
 import { errorMessage } from '../apis/axios'
@@ -50,21 +52,45 @@ export function SaveBar({
     </BottomActions>
   )
 }
-export function Badge({
-  tone,
-  children,
-}: {
-  tone: 'green' | 'gray' | 'orange'
-  children: ReactNode
-}) {
-  const tones = {
-    green: 'bg-[#12aa49] text-white',
-    gray: 'bg-[#e3e3e3] text-[#383838]',
-    orange: 'bg-[#ff8b3d] text-white',
-  }
+/** 켜고 끄는 값. 분실물 등록의 '사진 공개'와 같은 스위치다. label 안에 넣어 쓴다. */
+export function Switch(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${tones[tone]}`}>
+    <>
+      <input type="checkbox" className="sr-only" {...props} />
+      <span className="lost-switch" aria-hidden />
+    </>
+  )
+}
+/** 여러 개를 고르는 목록의 한 줄. 신고 화면의 동의 체크와 같은 표시를 쓴다. */
+export function CheckRow({
+  children,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { children: ReactNode }) {
+  const mask = `url(${reportAssets.check}) center / contain no-repeat`
+  return (
+    <label className="relative flex cursor-pointer items-center gap-3 border-b border-[#eee] px-4 py-3 text-sm font-medium last:border-0">
+      <input
+        type="checkbox"
+        className="peer absolute left-4 z-10 size-[22px] cursor-pointer opacity-0"
+        {...props}
+      />
+      <span
+        aria-hidden
+        className="size-[22px] shrink-0 rounded-full bg-[#8b8b8b] opacity-50 transition-[background-color,opacity] peer-checked:bg-brand peer-checked:opacity-100 peer-focus-visible:outline-2"
+        style={{ mask, WebkitMask: mask }}
+      />
       {children}
+    </label>
+  )
+}
+/** 고르는 칸. 다른 폼의 셀렉트처럼 기본 화살표 대신 아이콘을 쓴다. */
+export function Select({ className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className="relative block">
+      <select className={`form-control appearance-none pr-9 ${className}`} {...props} />
+      <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2">
+        <Asset src={assets['108:481'].imgVector2} />
+      </span>
     </span>
   )
 }
@@ -86,7 +112,6 @@ export function ImageField({
   onUploaded?: (image: UploadedImage) => void
   wide?: boolean
 }) {
-  const id = useId()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const pick = async (file?: File) => {
@@ -106,52 +131,61 @@ export function ImageField({
       setPending(false)
     }
   }
+  const input = (
+    <input
+      type="file"
+      className="sr-only"
+      accept={IMAGE_TYPES.join(',')}
+      disabled={pending}
+      onChange={(e) => {
+        void pick(e.target.files?.[0])
+        e.target.value = ''
+      }}
+    />
+  )
   return (
     <div className="form-field">
       <SectionTitle>{label}</SectionTitle>
-      <div className="card flex items-center gap-3 p-3">
-        {value ? (
-          <img
-            src={value}
-            alt={`${label} 미리보기`}
-            className={`shrink-0 rounded-lg bg-[#f3f3f3] object-contain ${wide ? 'h-20 w-32' : 'size-16'}`}
-          />
-        ) : (
-          <div
-            className={`flex shrink-0 items-center justify-center rounded-lg bg-[#f3f3f3] text-xs text-[#9a9a9a] ${wide ? 'h-20 w-32' : 'size-16'}`}
-          >
-            없음
-          </div>
-        )}
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <label
-            htmlFor={id}
-            className="cursor-pointer rounded-lg bg-[#eee] px-3 py-2 text-center text-sm font-bold text-[#383838]"
-          >
-            {pending ? '올리는 중…' : value ? '다른 파일로 바꾸기' : '파일 고르기'}
+      {value ? (
+        <div className="lost-photo" style={{ height: wide ? 160 : 120 }}>
+          <label className="block size-full cursor-pointer">
+            <img
+              src={value}
+              alt={`고른 ${label}. 누르면 다른 파일로 바꿉니다.`}
+              className="!object-contain"
+            />
+            {input}
           </label>
-          <input
-            id={id}
-            type="file"
-            className="sr-only"
-            accept={IMAGE_TYPES.join(',')}
-            disabled={pending}
-            onChange={(e) => {
-              void pick(e.target.files?.[0])
-              e.target.value = ''
-            }}
-          />
-          {value && (
-            <button
-              type="button"
-              className="text-xs font-bold text-danger underline"
-              onClick={() => onChange(null)}
-            >
-              지우기
-            </button>
-          )}
+          <button
+            type="button"
+            aria-label={`${label} 지우기`}
+            className="absolute top-2.5 right-2.5 flex size-[26px] items-center justify-center rounded-full bg-[#1a1a1a] text-sm font-bold text-white"
+            onClick={() => onChange(null)}
+          >
+            ×
+          </button>
         </div>
-      </div>
+      ) : (
+        <label className="lost-photo-add">
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8h3l1.5-2h7L17 8h3v11H4Z" />
+            <circle cx="12" cy="13" r="3.2" />
+          </svg>
+          {pending ? '올리는 중…' : `${label} 추가`}
+          <span className="text-[11px] font-medium text-[#6b6b6b]">10MB 이하</span>
+          {input}
+        </label>
+      )}
       {hint && <span className="text-xs font-medium text-[#6b6b6b]">{hint}</span>}
       {error && (
         <p role="alert" className="text-xs font-medium text-danger">

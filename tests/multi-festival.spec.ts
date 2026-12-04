@@ -164,7 +164,9 @@ test('super admin sees every school, creates a festival and lands in its admin',
   await expect(page.getByRole('textbox', { name: /^주소/ })).toHaveValue('2027-spring')
   await page.getByLabel('시작 일시').fill('2027-05-12T10:00')
   await page.getByLabel('종료 일시').fill('2027-05-11T23:00')
-  await page.getByLabel('무대 혼잡도').uncheck()
+  // 스위치는 줄 전체가 누르는 영역이다.
+  await page.getByText('무대 혼잡도', { exact: true }).click()
+  await expect(page.getByLabel('무대 혼잡도')).not.toBeChecked()
   await page.getByRole('button', { name: '저장하기' }).click()
   await expect(page.getByRole('alert')).toContainText('종료 일시는 시작 일시보다')
   await page.getByLabel('종료 일시').fill('2027-05-14T23:00')

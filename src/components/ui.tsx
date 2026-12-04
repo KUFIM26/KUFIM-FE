@@ -44,6 +44,21 @@ export function Button({
     </button>
   )
 }
+/** 상태 배지. 신고 화면의 배지와 같은 모양이다. */
+export function Badge({
+  tone,
+  children,
+}: {
+  tone: 'green' | 'gray' | 'orange'
+  children: ReactNode
+}) {
+  const tones = {
+    green: 'report-status-RECEIVED',
+    gray: 'report-status-SUBMITTED',
+    orange: 'bg-[#ff8b3d]',
+  }
+  return <span className={`report-badge ${tones[tone]}`}>{children}</span>
+}
 export type Option = { value: string; label: string; sublabel?: string }
 export function Tabs({
   value,

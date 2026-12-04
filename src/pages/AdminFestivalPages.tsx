@@ -11,12 +11,14 @@ import { FEATURES } from '../apis/type'
 import type { AdminFestival, AdminSchool, Feature, FestivalInput } from '../apis/type'
 import { useAction, useResource } from '../hooks/useResource'
 import { NotFoundPage, Page } from '../components/layout'
-import { Button, Card, ConfirmDialog, SectionTitle } from '../components/ui'
-import { Badge, Field, ImageField, SaveBar } from '../components/admin'
+import { Badge, Button, Card, ConfirmDialog, SectionTitle } from '../components/ui'
+import { Field, ImageField, SaveBar, Select, Switch } from '../components/admin'
 import { RequestState } from '../components/RequestState'
 import { SLUG_PATTERN, festivalPath, isSlug } from '../router/paths'
 
 const DEFAULT_COLOR = '#116633'
+// 확인 창의 버튼 크기. 글자가 길어 너비는 반씩 나눈다.
+const dialogButton = '!min-h-10 !flex-1 !px-1 !py-2 !text-base'
 const featureLabels: Record<Feature, { name: string; description: string }> = {
   WAITING: { name: 'QR 웨이팅', description: '부스 QR로 대기 등록, 호출 문자' },
   REPORT: { name: '긴급 신고', description: '방문자 신고 접수와 처리 안내' },
@@ -106,6 +108,7 @@ function FestivalForm({
     setForm((f) => ({ ...f, [key]: value }))
   const school = schools.find((s) => s.schoolId === schoolId) ?? festival?.school
   const slugLocked = !!festival?.everPublished
+  const color = primaryColor && isHexColor(primaryColor) ? primaryColor : DEFAULT_COLOR
   const back = () => void navigate('/admin')
 
   const submit = (event: FormEvent) => {
@@ -167,8 +170,8 @@ function FestivalForm({
                 : '관리자만 볼 수 있습니다. 방문자에게는 목록과 주소 모두 보이지 않습니다.'}
             </p>
             <Button
-              tone="gray"
-              className="!min-h-10 !bg-[#eee] !py-2 !text-sm"
+              tone={festival.isPublic ? 'gray' : 'green'}
+              className="!min-h-10 !py-2 !text-base"
               disabled={action.pending}
               onClick={() => setDialog(festival.isPublic ? 'hide' : 'publish')}
             >
@@ -180,18 +183,13 @@ function FestivalForm({
           {festival ? (
             <input className="form-control" disabled value={festival.school.name} />
           ) : (
-            <select
-              className="form-control"
-              required
-              value={schoolId}
-              onChange={(e) => setSchoolId(Number(e.target.value))}
-            >
+            <Select required value={schoolId} onChange={(e) => setSchoolId(Number(e.target.value))}>
               {schools.map((s) => (
                 <option key={s.schoolId} value={s.schoolId}>
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         <Field label="축제 이름">
@@ -317,20 +315,26 @@ function FestivalForm({
         <div className="form-field">
           <SectionTitle>주색</SectionTitle>
           <Card className="flex items-center gap-3 p-3">
-            <input
-              type="color"
-              aria-label="주색"
-              className="h-10 w-14 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
-              value={primaryColor && isHexColor(primaryColor) ? primaryColor : DEFAULT_COLOR}
-              onChange={(e) => setPrimaryColor(e.target.value)}
-            />
+            {/* 색 고르기 창은 브라우저 것을 쓰고, 보이는 견본은 로고 칸과 같은 모양으로 둔다. */}
+            <label
+              className="relative size-10 shrink-0 cursor-pointer rounded-xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand"
+              style={{ background: color }}
+            >
+              <input
+                type="color"
+                aria-label="주색"
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+                value={color}
+                onChange={(e) => setPrimaryColor(e.target.value)}
+              />
+            </label>
             <span className="flex-1 text-sm font-medium">
               {primaryColor ?? `기본 녹색 (${DEFAULT_COLOR})`}
             </span>
             {primaryColor && (
               <button
                 type="button"
-                className="text-xs font-bold text-[#6b6b6b] underline"
+                className="text-xs font-bold text-brand underline"
                 onClick={() => setPrimaryColor(null)}
               >
                 기본값으로
@@ -349,11 +353,16 @@ function FestivalForm({
             {FEATURES.map((feature) => (
               <label
                 key={feature}
-                className="flex items-center gap-3 border-b border-[#eee] px-4 py-3 last:border-0"
+                className="flex cursor-pointer items-center justify-between gap-3 border-b border-[#eee] px-4 py-3 last:border-0"
               >
-                <input
-                  type="checkbox"
-                  className="size-5 accent-[var(--color-brand)]"
+                <span>
+                  <strong className="block text-sm">{featureLabels[feature].name}</strong>
+                  <span className="mt-1 block text-[11px] font-medium text-[#6b6b6b]">
+                    {featureLabels[feature].description}
+                  </span>
+                </span>
+                <Switch
+                  aria-label={featureLabels[feature].name}
                   checked={features.includes(feature)}
                   onChange={(e) =>
                     setFeatures((current) =>
@@ -363,12 +372,6 @@ function FestivalForm({
                     )
                   }
                 />
-                <span>
-                  <strong className="block text-sm">{featureLabels[feature].name}</strong>
-                  <span className="text-xs font-medium text-[#6b6b6b]">
-                    {featureLabels[feature].description}
-                  </span>
-                </span>
               </label>
             ))}
           </Card>
@@ -505,7 +508,7 @@ function RealFestivalDeleteDialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="confirm-dialog"
+      className="confirm-dialog lost-dialog"
       onCancel={close}
       onClick={(event) => {
         if (event.target === event.currentTarget) close()
@@ -529,7 +532,7 @@ function RealFestivalDeleteDialog({
         <label className="mb-3 flex flex-col gap-2 text-left text-xs font-medium">
           삭제하려면 축제 이름을 그대로 입력하세요.
           <input
-            className="form-control !bg-[#f3f3f3]"
+            className="form-control report-control"
             autoComplete="off"
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
@@ -537,27 +540,11 @@ function RealFestivalDeleteDialog({
           />
         </label>
       )}
-      <div className="flex flex-col gap-2">
-        {festival.isPublic ? (
-          <Button
-            tone="blue"
-            className="!min-h-10 !py-2 !text-base"
-            onClick={() => {
-              reset()
-              onArchive()
-            }}
-          >
-            비공개로 보관하기
-          </Button>
-        ) : (
-          <Button tone="blue" className="!min-h-10 !py-2 !text-base" onClick={close}>
-            보관 상태로 두기
-          </Button>
-        )}
+      <div className="flex justify-center gap-3">
         {deleting ? (
           <Button
             tone="red"
-            className="!min-h-10 !bg-[#ffa3a3] !py-2 !text-base !text-[#3b0500]"
+            className={`${dialogButton} !bg-[#ffa3a3] !text-[#3b0500]`}
             disabled={typed.trim() !== festival.name}
             onClick={() => {
               const name = typed.trim()
@@ -568,20 +555,36 @@ function RealFestivalDeleteDialog({
             영구 삭제
           </Button>
         ) : (
-          <button
-            type="button"
-            className="py-2 text-xs font-bold text-danger underline"
+          <Button
+            tone="red"
+            className={`${dialogButton} !bg-[#ffa3a3] !text-[#3b0500]`}
             onClick={() => setDeleting(true)}
           >
             그래도 삭제하기
-          </button>
+          </Button>
         )}
-        {festival.isPublic && (
-          <button type="button" className="py-1 text-xs font-bold text-[#6b6b6b]" onClick={close}>
-            취소
-          </button>
+        {festival.isPublic ? (
+          <Button
+            tone="blue"
+            className={dialogButton}
+            onClick={() => {
+              reset()
+              onArchive()
+            }}
+          >
+            비공개로 보관하기
+          </Button>
+        ) : (
+          <Button tone="blue" className={dialogButton} onClick={close}>
+            보관 상태로 두기
+          </Button>
         )}
       </div>
+      {festival.isPublic && (
+        <button type="button" className="mx-auto mt-3 block text-xs underline" onClick={close}>
+          취소
+        </button>
+      )}
     </dialog>
   )
 }

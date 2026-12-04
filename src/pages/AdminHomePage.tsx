@@ -6,12 +6,15 @@ import { festivalAdminApi, schoolAdminApi } from '../apis/admin'
 import type { AdminFestival } from '../apis/type'
 import { useAction, useResource } from '../hooks/useResource'
 import { Page } from '../components/layout'
-import { Card, EmptyState, SectionTitle } from '../components/ui'
-import { Badge } from '../components/admin'
+import { Asset, Badge, Card, EmptyState, SectionTitle } from '../components/ui'
+import { figmaAssets as assets } from '../data/figma-assets'
 import { RequestState } from '../components/RequestState'
 import { festivalPath } from '../router/paths'
 import { periodText, phaseOf } from '../data/festival-phase'
 
+// 관리자 메뉴의 줄과 같은 모양
+const menuRow =
+  'flex min-h-14 items-center justify-between border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838] last:border-0'
 const phaseLabels = { ongoing: '진행 중', upcoming: '예정', ended: '종료' } as const
 
 /** 축제 한 줄: 관리 화면으로 들어가거나 설정을 연다. */
@@ -102,18 +105,14 @@ export function AdminHomePage() {
         {role !== 'BOOTH_ADMIN' && (
           <Card className="overflow-hidden">
             {role === 'SUPER_ADMIN' && (
-              <Link
-                to="/admin/schools"
-                className="block border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838]"
-              >
+              <Link to="/admin/schools" className={menuRow}>
                 학교 관리
+                <Asset src={assets['94:255'].imgFrame1597881180} />
               </Link>
             )}
-            <Link
-              to="/admin/accounts"
-              className="block px-4 py-4 text-base font-bold text-[#383838]"
-            >
+            <Link to="/admin/accounts" className={menuRow}>
               관리자 계정 관리
+              <Asset src={assets['94:255'].imgFrame1597881180} />
             </Link>
           </Card>
         )}
@@ -184,9 +183,10 @@ export function AdminHomePage() {
                       festival.slug,
                       role === 'BOOTH_ADMIN' ? '/admin/waiting' : '/admin',
                     )}
-                    className="block border-b border-[#eee] p-4 text-base font-bold last:border-0"
+                    className={menuRow}
                   >
                     {festival.name}
+                    <Asset src={assets['94:255'].imgFrame1597881180} />
                   </Link>
                 ))}
               </Card>

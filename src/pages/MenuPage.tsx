@@ -56,6 +56,11 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
           items: [
             ...item(manager, '무대·구역 관리', '/admin/stages'),
             ...item(manager, '지도 도면 관리', '/admin/floorplan'),
+            // 축제 밖의 화면이라 축제 주소를 붙이지 않는다.
+            ...(canManageSchool(auth.account, festival.school.schoolId)
+              ? [['축제 설정', `/admin/festivals/${festival.festivalId}/edit`, 'global']]
+              : []),
+            ['전체 관리', '/admin', 'global'],
           ],
         },
       ]
@@ -125,24 +130,6 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
             </p>
           </div>
         </Card>
-        {admin && (
-          <div className="flex gap-2">
-            {canManageSchool(auth.account, festival.school.schoolId) && (
-              <RouterLink
-                to={`/admin/festivals/${festival.festivalId}/edit`}
-                className="card flex-1 px-3 py-3 text-center text-sm font-bold text-brand"
-              >
-                축제 설정
-              </RouterLink>
-            )}
-            <RouterLink
-              to="/admin"
-              className="card flex-1 px-3 py-3 text-center text-sm font-bold text-[#383838]"
-            >
-              전체 관리로
-            </RouterLink>
-          </div>
-        )}
 
         {!admin && englishContent && (
           <Card className="flex items-center justify-between px-4 py-3 text-base font-bold text-[#383838]">
@@ -156,16 +143,19 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
             <section key={section.title} className="flex flex-col gap-2">
               <SectionTitle>{section.title}</SectionTitle>
               <Card className="overflow-hidden">
-                {section.items.map(([label, to]) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className="flex min-h-14 items-center justify-between border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838] last:border-0"
-                  >
-                    {label}
-                    <Asset src={assets['94:255'].imgFrame1597881180} />
-                  </Link>
-                ))}
+                {section.items.map(([label, to, scope]) => {
+                  const Row = scope === 'global' ? RouterLink : Link
+                  return (
+                    <Row
+                      key={label}
+                      to={to}
+                      className="flex min-h-14 items-center justify-between border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838] last:border-0"
+                    >
+                      {label}
+                      <Asset src={assets['94:255'].imgFrame1597881180} />
+                    </Row>
+                  )
+                })}
               </Card>
             </section>
           ))}
