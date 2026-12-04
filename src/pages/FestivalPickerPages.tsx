@@ -13,6 +13,7 @@ import { Badge, EmptyState, SectionTitle } from '../components/ui'
 import { RequestState } from '../components/RequestState'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { ALL_FESTIVALS, festivalPath } from '../router/paths'
+import { isHexColor, isLightColor } from '../app/theme'
 
 const phaseTone: Record<Phase, 'green' | 'orange' | 'gray'> = {
   ongoing: 'green',
@@ -40,7 +41,7 @@ function FestivalCard({ festival }: { festival: FestivalSummary }) {
         ) : (
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold text-white"
+            className={`flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold ${festival.primaryColor && isHexColor(festival.primaryColor) && isLightColor(festival.primaryColor) ? 'text-ink' : 'text-white'}`}
             style={{ background: festival.primaryColor || 'var(--color-brand)' }}
           >
             {localized(festival.school.name, festival.school.nameEn).slice(0, 1)}
@@ -160,7 +161,7 @@ export function FestivalPickerPage() {
         {resource.data && (
           <FestivalSections festivals={resource.data} schoolLinks emptyText={t('picker.empty')} />
         )}
-        <Link to="/admin" className="self-center text-xs text-brand underline">
+        <Link to="/admin" className="self-center text-xs text-brand-ink underline">
           {t('picker.adminLogin')}
         </Link>
       </div>
@@ -213,7 +214,7 @@ export function SchoolPage() {
               schoolLinks={false}
               emptyText={t('picker.schoolEmpty')}
             />
-            <Link to={ALL_FESTIVALS} className="self-center text-xs text-brand underline">
+            <Link to={ALL_FESTIVALS} className="self-center text-xs text-brand-ink underline">
               {t('picker.allFestivals')}
             </Link>
           </>

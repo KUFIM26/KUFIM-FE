@@ -226,7 +226,7 @@ export function LostFoundDetailPage() {
             </Link>
             {controlRoomTel && (
               <a
-                className="primary-button border border-brand bg-white !text-base !text-brand"
+                className="primary-button border border-brand bg-white !text-base !text-brand-ink"
                 href={controlRoomTel}
               >
                 {t('report.call')}

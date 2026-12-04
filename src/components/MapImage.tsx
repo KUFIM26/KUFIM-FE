@@ -40,7 +40,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
   if (!stored)
     return (
       <div
-        className={`flex items-center justify-center bg-[#e8eee9] p-5 text-sm text-muted ${className}`}
+        className={`flex items-center justify-center bg-[var(--brand-tint-strong,#e8eee9)] p-5 text-sm text-muted ${className}`}
       >
         {t('map.none')}
       </div>
@@ -48,7 +48,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
   if (!size)
     return (
       <div
-        className={`flex items-center justify-center bg-[#f4f7f1] p-5 text-sm text-muted ${className}`}
+        className={`flex items-center justify-center bg-[var(--brand-tint,#f4f7f1)] p-5 text-sm text-muted ${className}`}
         data-map-variant={variant}
       >
         {t('map.loading')}
@@ -64,7 +64,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
     const height = `calc(${width} * ${ratio})`
     return (
       <div
-        className={`relative w-full overflow-hidden bg-[#f4f7f1] ${className}`}
+        className={`relative w-full overflow-hidden bg-[var(--brand-tint,#f4f7f1)] ${className}`}
         data-map-variant={variant}
         style={{ containerType: 'size' }}
       >
@@ -90,7 +90,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
               className="absolute"
               style={{ left: `${props.focus.x}%`, top: `${props.focus.y}%` }}
             >
-              <span className="absolute -translate-x-1/2 -translate-y-full text-brand">
+              <span className="absolute -translate-x-1/2 -translate-y-full text-brand-ink">
                 <span className="block size-5 rounded-full border-[5px] border-white bg-brand shadow" />
                 <span className="mx-auto block size-2 rotate-45 bg-brand -mt-1" />
               </span>
@@ -210,7 +210,7 @@ function MapCanvas({
   const size = viewport.current ? geometry() : { width: 0, height: 0 }
   return (
     <div
-      className={`relative overflow-hidden bg-[#f4f7f1] ${className}`}
+      className={`relative overflow-hidden bg-[var(--brand-tint,#f4f7f1)] ${className}`}
       data-map-variant={variant}
     >
       <div
@@ -323,7 +323,7 @@ function MapCanvas({
               className="absolute"
               style={{ left: `${selectedPoint.x}%`, top: `${selectedPoint.y}%` }}
             >
-              <span className="absolute -translate-x-1/2 -translate-y-full text-brand">
+              <span className="absolute -translate-x-1/2 -translate-y-full text-brand-ink">
                 <span className="block size-5 rounded-full border-[5px] border-white bg-brand shadow" />
                 <span className="mx-auto block size-2 rotate-45 bg-brand -mt-1" />
               </span>
@@ -334,7 +334,7 @@ function MapCanvas({
       <div
         role="group"
         aria-label={t('map.zoomGroup')}
-        className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-xl bg-white text-brand shadow-card"
+        className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-xl bg-white text-brand-ink shadow-card"
       >
         <button
           type="button"

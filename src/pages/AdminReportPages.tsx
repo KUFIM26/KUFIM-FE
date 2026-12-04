@@ -191,7 +191,7 @@ export function AdminReportDetailPage() {
         />
         <RequestState error={action.error} />
         {message && (
-          <p role="status" className="text-xs text-brand">
+          <p role="status" className="text-xs text-brand-ink">
             {message}
           </p>
         )}

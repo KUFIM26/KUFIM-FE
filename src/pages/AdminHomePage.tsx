@@ -41,7 +41,7 @@ export function FestivalRow({
             className={`size-2 shrink-0 rounded-full ${open ? 'bg-brand' : 'bg-[#c4c4c4]'}`}
           />
           <strong
-            className={`min-w-0 truncate text-base ${open ? 'text-brand' : 'text-[#8a8a8a]'}`}
+            className={`min-w-0 truncate text-base ${open ? 'text-brand-ink' : 'text-[#8a8a8a]'}`}
           >
             {festival.name}
           </strong>
@@ -147,7 +147,7 @@ export function AdminHomePage() {
                     {editable && (
                       <Link
                         to={`/admin/festivals/new?school=${school.schoolId}`}
-                        className="text-xs font-bold text-brand underline"
+                        className="text-xs font-bold text-brand-ink underline"
                       >
                         축제 만들기
                       </Link>

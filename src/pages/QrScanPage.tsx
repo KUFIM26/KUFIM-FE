@@ -154,7 +154,6 @@ export default function QrScanPage() {
     <Page
       title={t('waiting.title')}
       back="/waiting"
-      backIcon="/assets/figma/scanner/back.svg"
       className="qr-scanner-page !min-h-0 h-[calc(100dvh-68px)] overflow-hidden !bg-black text-white"
     >
       <video

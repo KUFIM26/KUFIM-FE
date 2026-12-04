@@ -208,7 +208,9 @@ export function ReportFormPage() {
                   WebkitMask: `url(${reportAssets.check}) center / contain no-repeat`,
                 }}
               />
-              <span className="transition-colors peer-checked:text-brand">{t('report.agree')}</span>
+              <span className="transition-colors peer-checked:text-brand-ink">
+                {t('report.agree')}
+              </span>
             </label>
           </section>
         </fieldset>

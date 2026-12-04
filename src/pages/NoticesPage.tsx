@@ -42,7 +42,7 @@ function NoticeRows({
           key={item.id}
           to={admin ? `/admin/notices/${item.id}/edit` : `/notices/${item.id}`}
           onClick={() => onRead?.(item.id)}
-          className={`flex min-h-[50px] items-center gap-2 border-b border-[#eee] px-4 py-2 last:border-0 ${notifications && !read && item.unread ? 'bg-[#57aa5a]/15' : ''}`}
+          className={`flex min-h-[50px] items-center gap-2 border-b border-[#eee] px-4 py-2 last:border-0 ${notifications && !read && item.unread ? 'bg-[var(--brand-soft,#57aa5a)]/15' : ''}`}
         >
           <span
             className={`w-[3px] self-stretch ${notifications && (read || !item.unread) ? 'bg-[#d4d4d4]' : item.unread && !read ? 'bg-brand' : 'bg-[#383838]'}`}
@@ -61,7 +61,7 @@ function NoticeRows({
               <span className="rounded-full bg-[#eee] px-1 text-[6px]">{label(item.category)}</span>
             </p>
           </div>
-          <Asset src={assets['42:751'].imgFrame1597881181} />
+          <Asset src={assets['94:255'].imgFrame1597881180} />
         </Link>
       ))}
       {children}
@@ -244,7 +244,7 @@ export function NotificationsPage() {
                           navigate(to)
                         })
                       }}
-                      className={`flex min-h-[49px] items-center gap-2.5 px-4 py-2 ${unread ? 'bg-[#57aa5a]/15 text-[#383838]' : 'text-[#d4d4d4]'}`}
+                      className={`flex min-h-[49px] items-center gap-2.5 px-4 py-2 ${unread ? 'bg-[var(--brand-soft,#57aa5a)]/15 text-[#383838]' : 'text-[#d4d4d4]'}`}
                     >
                       <span
                         aria-hidden="true"
@@ -269,7 +269,7 @@ export function NotificationsPage() {
                           )}
                         </div>
                       </div>
-                      <Asset src={assets['47:1047'].imgFrame1597881180} className="shrink-0" />
+                      <Asset src={assets['94:255'].imgFrame1597881180} className="shrink-0" />
                     </Link>
                   </li>
                 )

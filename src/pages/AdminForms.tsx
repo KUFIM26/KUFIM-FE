@@ -401,7 +401,7 @@ function LocationPicker({
       )}
       <div className="absolute inset-x-0 bottom-0 flex gap-2 rounded-t-xl bg-white p-5">
         <Button
-          className="!bg-[var(--brand-strong,#1d8a45)] !bg-none !text-base"
+          className="!bg-[var(--brand-strong,#1d8a45)] on-brand !bg-none !text-base"
           onClick={() => onSelect(point ?? { x: 50, y: 50 })}
         >
           지정하기

@@ -560,7 +560,7 @@ export function AdminLostItemDetailPage() {
         />
         <RequestState error={action.error} />
         {message && (
-          <p role="status" className="text-xs text-brand">
+          <p role="status" className="text-xs text-brand-ink">
             {message}
           </p>
         )}
@@ -581,7 +581,7 @@ export function AdminLostItemDetailPage() {
             </LostItemSummary>
             {!returned && (
               <div className="flex justify-end gap-3.5 text-xs font-bold">
-                <Link to={`/admin/lost-items/${id}/edit`} className="text-brand">
+                <Link to={`/admin/lost-items/${id}/edit`} className="text-brand-ink">
                   수정
                 </Link>
                 <button
@@ -608,7 +608,7 @@ export function AdminLostItemDetailPage() {
                           {!phone && (
                             <button
                               type="button"
-                              className="text-[11px] font-bold text-brand underline"
+                              className="text-[11px] font-bold text-brand-ink underline"
                               disabled={action.pending}
                               onClick={() =>
                                 void action.run(async () =>
