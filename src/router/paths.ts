@@ -25,3 +25,5 @@ export function festivalRelative(pathname: string) {
 }
 export const festivalPath = (schoolSlug: string, festivalSlug: string, path = '/') =>
   `/${schoolSlug}/${festivalSlug}${path === '/' ? '' : path}`
+/** 축제 선택 화면. `/`는 열려 있는 축제가 하나뿐이면 그 축제로 바로 보내므로, 목록을 보려면 이 주소를 쓴다. */
+export const ALL_FESTIVALS = '/?all'

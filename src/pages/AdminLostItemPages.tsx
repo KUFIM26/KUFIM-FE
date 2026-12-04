@@ -212,7 +212,7 @@ function ItemForm({ item }: { item: AdminLostItem | null }) {
     void action.run(async () => {
       // 사진을 먼저 올리고, 받은 키를 등록 요청에 싣는다.
       const imageKey = photo.file
-        ? (await lostItemApi.uploadImage(photo.file)).imageKey
+        ? (await lostItemApi.uploadImage(festivalId, photo.file)).imageKey
         : photo.url
           ? undefined
           : null

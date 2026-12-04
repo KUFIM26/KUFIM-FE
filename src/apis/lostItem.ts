@@ -113,15 +113,16 @@ export const lostItemApi = {
       }),
     ),
   adminFind: (id: string) => unwrap(api.get<ApiResponse<AdminLostItem>>(path(id, true))),
-  uploadImage: (file: Blob) => {
+  uploadImage: (festivalId: number, file: Blob) => {
     const body = new FormData()
     body.append('file', file, 'photo.jpg')
     return unwrap(
-      api.post<ApiResponse<{ imageKey: string }>>('/admin/lost-items/images', body, {
+      api.post<ApiResponse<{ imageKey: string }>>(
+        `/admin/festivals/${festivalId}/lost-items/images`,
+        body,
         // 기본 JSON 헤더를 지워 브라우저가 multipart 경계를 붙이게 한다.
-        headers: { 'Content-Type': undefined },
-        timeout: 60000,
-      }),
+        { headers: { 'Content-Type': undefined }, timeout: 60000 },
+      ),
     )
   },
   create: (festivalId: number, input: LostItemInput) =>

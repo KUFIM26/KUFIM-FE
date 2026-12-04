@@ -6,7 +6,7 @@ import { festivalAdminApi, schoolAdminApi } from '../apis/admin'
 import type { AdminFestival } from '../apis/type'
 import { useAction, useResource } from '../hooks/useResource'
 import { Page } from '../components/layout'
-import { Asset, Badge, Card, EmptyState, SectionTitle } from '../components/ui'
+import { Asset, Card, EmptyState, SectionTitle } from '../components/ui'
 import { figmaAssets as assets } from '../data/figma-assets'
 import { RequestState } from '../components/RequestState'
 import { festivalPath } from '../router/paths'
@@ -15,7 +15,6 @@ import { periodText, phaseOf } from '../data/festival-phase'
 // 관리자 메뉴의 줄과 같은 모양
 const menuRow =
   'flex min-h-14 items-center justify-between border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838] last:border-0'
-const phaseLabels = { ongoing: '진행 중', upcoming: '예정', ended: '종료' } as const
 
 /** 축제 한 줄: 관리 화면으로 들어가거나 설정을 연다. */
 export function FestivalRow({
@@ -25,23 +24,31 @@ export function FestivalRow({
   festival: AdminFestival
   editable: boolean
 }) {
-  const phase = phaseOf(festival)
+  // 상태는 색으로만 구분한다. 방문자에게 열려 있으면 초록, 끝났거나 비공개면 회색.
+  const ended = phaseOf(festival) === 'ended'
+  const open = festival.isPublic && !ended
+  const state = !festival.isPublic ? '비공개' : ended ? '종료' : '공개'
   return (
     <div className="flex items-center gap-2 border-b border-[#eee] p-4 last:border-0">
       <Link
         to={festivalPath(festival.school.slug, festival.slug, '/admin')}
         className="min-w-0 flex-1"
+        data-state={state}
       >
-        <span className="flex items-center gap-1.5">
-          <strong className="min-w-0 truncate text-base">{festival.name}</strong>
-          <Badge tone={festival.isPublic ? 'green' : 'gray'}>
-            {festival.isPublic ? '공개' : '비공개'}
-          </Badge>
-          <Badge tone={phase === 'ongoing' ? 'green' : phase === 'upcoming' ? 'orange' : 'gray'}>
-            {phaseLabels[phase]}
-          </Badge>
+        <span className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className={`size-2 shrink-0 rounded-full ${open ? 'bg-brand' : 'bg-[#c4c4c4]'}`}
+          />
+          <strong
+            className={`min-w-0 truncate text-base ${open ? 'text-brand' : 'text-[#8a8a8a]'}`}
+          >
+            {festival.name}
+          </strong>
+          <span className="sr-only">{state}</span>
         </span>
-        <span className="mt-1 block text-xs font-medium text-[#6b6b6b]">
+        <span className="mt-1 block pl-4 text-xs font-medium text-[#6b6b6b]">
+          {!festival.isPublic && '비공개 · '}
           {periodText(festival)} · /{festival.school.slug}/{festival.slug}
         </span>
       </Link>

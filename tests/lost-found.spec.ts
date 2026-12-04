@@ -285,7 +285,12 @@ test('admin: register with a photo, hand over, reveal contact, reopen and delete
   const created = page.waitForRequest(
     (r) => r.method() === 'POST' && r.url().endsWith('/admin/festivals/1/lost-items'),
   )
+  // 사진도 축제 아래 경로로 올린다.
+  const uploaded = page.waitForRequest((r) =>
+    r.url().endsWith('/admin/festivals/1/lost-items/images'),
+  )
   await submit.click()
+  await uploaded
   expect((await created).postDataJSON()).toMatchObject({
     category: 'ELECTRONICS',
     name: '갈색 반지갑',

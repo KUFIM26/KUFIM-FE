@@ -34,7 +34,10 @@ test('picker groups festivals by school, puts past ones last and opens the chose
 }) => {
   await mockApi(page)
   await page.route('**/api/v1/festivals', (route) => route.fulfill(json([past, other, ongoing])))
+  // 진행 중인 축제가 하나뿐이면 주소만 치고 들어온 방문자를 그 축제로 바로 보낸다.
   await page.goto('/')
+  await expect(page).toHaveURL(F)
+  await page.goto('/?all')
   await expect(page.getByRole('heading', { name: '어느 축제에 오셨나요?' })).toBeVisible()
   const current = page.getByRole('region', { name: '진행 중·예정' })
   await expect(current.getByRole('link', { name: /서버 축제/ })).toContainText('진행 중')
