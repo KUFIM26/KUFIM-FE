@@ -30,16 +30,16 @@ export function AdminSchoolListPage() {
               <Link
                 key={school.schoolId}
                 to={`/admin/schools/${school.schoolId}/edit`}
-                className="flex items-center gap-3 border-b border-[#eee] p-4 last:border-0"
+                className="flex items-center gap-3 border-b border-line p-4 last:border-0"
               >
                 {school.logoUrl ? (
                   <img src={school.logoUrl} alt="" className="size-10 rounded-xl object-cover" />
                 ) : (
-                  <span className="size-10 rounded-xl bg-[#f3f3f3]" aria-hidden="true" />
+                  <span className="size-10 rounded-xl bg-fill" aria-hidden="true" />
                 )}
                 <span className="min-w-0 flex-1">
                   <strong className="block truncate text-base">{school.name}</strong>
-                  <span className="mt-1 block text-xs font-medium text-[#6b6b6b]">
+                  <span className="mt-1 block text-xs font-medium text-sub">
                     /{school.slug} · 축제 {school.festivalCount}개
                   </span>
                 </span>
@@ -48,7 +48,7 @@ export function AdminSchoolListPage() {
           </Card>
         )}
         {resource.data && !resource.data.length && <EmptyState>등록된 학교가 없습니다.</EmptyState>}
-        <Link to="/admin/schools/new" className="primary-button green-gradient">
+        <Link to="/admin/schools/new" className="primary-button bg-brand">
           학교 추가하기
         </Link>
       </div>
@@ -162,7 +162,7 @@ function SchoolForm({
         {school && (
           <Button
             tone="red"
-            className="!bg-[#ffa3a3] !text-[#3b0500]"
+            className="!bg-danger-soft !text-danger-ink"
             disabled={action.pending}
             onClick={() => setConfirmDelete(true)}
           >

@@ -15,6 +15,8 @@ const VARIABLES = [
   '--brand-line',
   '--brand-dim',
   '--brand-soft',
+  '--status-mid',
+  '--status-deep',
 ]
 const INK = '#111111'
 
@@ -69,6 +71,9 @@ export function applyBrandColor(color: string | null) {
     '--brand-line': mix(color, 255, 0.65),
     '--brand-dim': mix(mix(color, 0, 0.35), 128, 0.5),
     '--brand-soft': light ? color : mix(color, 255, 0.3),
+    // 진행 단계 배지(접수는 --brand-strong): 단계가 나아갈수록 짙어진다. 연한 주색이면 글자가 검정이라 더 짙게 하지 않는다.
+    '--status-mid': light ? color : mix(color, 0, 0.2),
+    '--status-deep': light ? mix(color, 0, 0.12) : mix(color, 0, 0.45),
   }
   for (const [name, value] of Object.entries(values)) root.style.setProperty(name, value)
   if (meta) meta.content = color

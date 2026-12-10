@@ -59,13 +59,13 @@ export function BoothsPage({ admin = false }: { admin?: boolean }) {
           />
         </div>
       )}
-      <section className="min-h-[calc(100dvh-178px)] rounded-t-xl border-t-2 border-[#d9d9d9] bg-white px-5 pt-4">
+      <section className="min-h-[calc(100dvh-178px)] rounded-t-xl border-t-2 border-line-strong bg-white px-5 pt-4">
         <h2 className="text-base font-bold text-muted">
           {t(period === 'facility' ? 'booths.totalFacilities' : 'booths.totalBooths', {
             n: items.length,
           })}
         </h2>
-        <div className="mt-1 divide-y divide-[#d9d9d9]">
+        <div className="mt-1 divide-y divide-line-strong">
           {items.length ? (
             items.map((booth) => <BoothRow key={booth.id} booth={booth} admin={admin} />)
           ) : (
@@ -77,7 +77,7 @@ export function BoothsPage({ admin = false }: { admin?: boolean }) {
       </section>
       {admin && (
         <BottomActions>
-          <Link to={`/admin/booths/new?period=${period}`} className="primary-button green-gradient">
+          <Link to={`/admin/booths/new?period=${period}`} className="primary-button bg-brand">
             부스 프로그램 등록하기
           </Link>
         </BottomActions>
@@ -148,7 +148,7 @@ export function BoothDetailPage() {
         {booth.waitingEnabled && has('WAITING') && !ended && (
           <>
             <p className="text-center text-sm text-muted">{t('booths.visitToScan')}</p>
-            <Link to="/waiting/scan" className="primary-button green-gradient">
+            <Link to="/waiting/scan" className="primary-button bg-brand">
               {t('booths.scan')}
             </Link>
           </>

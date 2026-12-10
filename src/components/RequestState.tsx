@@ -15,7 +15,7 @@ export function RequestState({
       <div className="loading-overlay" role="status">
         <div className="loading-card">
           <span className="loading-spinner" aria-hidden />
-          <p className="text-sm font-semibold text-[#383838]">{t('common.loading')}</p>
+          <p className="text-sm font-semibold text-muted">{t('common.loading')}</p>
         </div>
       </div>
     )

@@ -19,7 +19,7 @@ export function ReportHeading({
 }) {
   return (
     <h2
-      className={`flex items-center gap-1.5 text-base font-bold ${info ? 'text-[#989898]' : danger ? 'text-[#ff4545]' : ''}`}
+      className={`flex items-center gap-1.5 text-base font-bold ${info ? 'text-faint' : danger ? 'text-danger' : ''}`}
     >
       <Asset
         src={info ? reportAssets.info : danger ? `${base}/267-726/2e9ec.svg` : reportAssets.heading}
@@ -45,7 +45,7 @@ export function ReportLegend() {
       <button
         type="button"
         aria-haspopup="dialog"
-        className="flex w-fit items-center gap-1.5 text-base font-bold text-[#989898]"
+        className="flex w-fit items-center gap-1.5 text-base font-bold text-faint"
         onClick={() => ref.current?.showModal()}
       >
         <Asset src={reportAssets.info} />
@@ -124,12 +124,12 @@ export function ReportRows({ reports }: { reports: Report[] }) {
     <Card className="overflow-hidden">
       <ul>
         {reports.map((report) => (
-          <li key={report.reportId} className="border-b border-[#e8e8e8] last:border-0">
+          <li key={report.reportId} className="border-b border-line last:border-0">
             <Link to={`/report/${report.reportId}`} className="report-row">
               <span className={`report-row-bar report-status-${report.status}`} />
               <ReportBadge status={report.status} />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-bold text-[#383838]">{report.title}</h3>
+                <h3 className="truncate text-sm font-bold text-muted">{report.title}</h3>
                 <p className="mt-1 text-[10px]">{reportDate(report.createdAt)}</p>
               </div>
               <Asset src={reportAssets.arrow} />
@@ -147,12 +147,12 @@ export function AdminReportRows({ reports }: { reports: Report[] }) {
     <Card className="overflow-hidden">
       <ul>
         {reports.map((report) => (
-          <li key={report.reportId} className="border-b border-[#e8e8e8] last:border-0">
+          <li key={report.reportId} className="border-b border-line last:border-0">
             <Link to={`/admin/reports/${report.reportId}`} className="report-row">
               <span className={`report-row-bar report-status-${report.status}`} />
               <ReportBadge status={report.status} />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-bold text-[#383838]">{report.title}</h3>
+                <h3 className="truncate text-sm font-bold text-muted">{report.title}</h3>
                 <p className="mt-1 text-[10px]">{reportDate(report.createdAt)}</p>
                 <p className="mt-1 truncate text-[10px] text-muted">
                   {reportCategories[report.category]} · {report.place}
@@ -171,7 +171,7 @@ export function AdminReportRows({ reports }: { reports: Report[] }) {
 export function ReportSummary({ report, children }: { report: Report; children?: ReactNode }) {
   const label = useLabel()
   return (
-    <section className="green-gradient rounded-xl p-3.5 text-white shadow-card">
+    <section className="brand-gradient rounded-xl p-3.5 text-white shadow-card">
       <div className="mb-2 flex items-center gap-2.5">
         {/* 처리 상태는 진행 단계 표시가 따로 보여주므로, 카드에는 신고 유형을 표시한다 */}
         <span className="report-badge bg-white/50">{label(reportCategories[report.category])}</span>

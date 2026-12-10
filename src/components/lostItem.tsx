@@ -70,8 +70,8 @@ export function LostItemGrid({ items }: { items: LostItem[] }) {
               </span>
             </div>
             <div className="flex min-w-0 flex-col gap-1 px-2.5 pt-2.5 pb-3">
-              <h3 className="truncate text-sm font-bold text-[#1a1a1a]">{item.name}</h3>
-              <p className="truncate text-[11px] font-medium text-[#6b6b6b]">
+              <h3 className="truncate text-sm font-bold text-ink">{item.name}</h3>
+              <p className="truncate text-[11px] font-medium text-sub">
                 {item.status === 'RETURNED'
                   ? t('lost.returned')
                   : [
@@ -105,11 +105,11 @@ export function AdminLostItemRows({ items }: { items: AdminLostItem[] }) {
     <Card className="overflow-hidden">
       <ul>
         {items.map((item) => (
-          <li key={item.lostItemId} className="border-b border-[#e8e8e8] last:border-0">
+          <li key={item.lostItemId} className="border-b border-line last:border-0">
             <Link to={`/admin/lost-items/${item.lostItemId}`} className="report-row !px-3">
               <Thumb item={item} className="size-12 shrink-0 !rounded-[10px]" />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-bold text-[#383838]">{item.name}</h3>
+                <h3 className="truncate text-sm font-bold text-muted">{item.name}</h3>
                 <p className="mt-1 truncate text-[10px] text-muted">
                   {[
                     lostItemCategories[item.category],
@@ -137,7 +137,7 @@ export function LostItemSummary({ item, children }: { item: LostItem; children?:
   const label = useLabel()
   return (
     <section
-      className={`rounded-xl p-3.5 text-white shadow-card ${returned ? 'bg-[#6f6f6f]' : 'green-gradient'}`}
+      className={`rounded-xl p-3.5 text-white shadow-card ${returned ? 'bg-sub' : 'brand-gradient'}`}
     >
       <div className="mb-2 flex items-center gap-2.5">
         <span className="report-badge bg-white/50">{label(lostItemCategories[item.category])}</span>

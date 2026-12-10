@@ -25,7 +25,7 @@ export function AdminStageListPage() {
   return (
     <Page title="무대·구역 관리" back="/admin" className="pb-28">
       <div className="page-pad">
-        <p className="text-xs font-medium text-[#6b6b6b]">
+        <p className="text-xs font-medium text-sub">
           공연을 등록하려면 무대가 먼저 있어야 합니다. 구역은 무대 혼잡도를 나눠 표시할 때 씁니다.
         </p>
         <RequestState
@@ -39,9 +39,9 @@ export function AdminStageListPage() {
               <Link
                 key={stage.stageId}
                 to={`/admin/stages/${stage.stageId}/edit`}
-                className="flex items-center gap-2 border-b border-[#eee] p-4 last:border-0"
+                className="flex items-center gap-2 border-b border-line p-4 last:border-0"
               >
-                <span className="w-6 shrink-0 text-center text-xs font-bold text-[#8a8a8a]">
+                <span className="w-6 shrink-0 text-center text-xs font-bold text-faint">
                   {stage.displayOrder}
                 </span>
                 <strong className="min-w-0 flex-1 truncate text-base">{stage.name}</strong>
@@ -51,7 +51,7 @@ export function AdminStageListPage() {
           </Card>
         )}
         {resource.data && !resource.data.length && <EmptyState>등록된 무대가 없습니다.</EmptyState>}
-        <Link to="/admin/stages/new" className="primary-button green-gradient">
+        <Link to="/admin/stages/new" className="primary-button bg-brand">
           무대 추가하기
         </Link>
       </div>
@@ -172,7 +172,7 @@ function StageForm({ stage, nextOrder }: { stage: AdminStage | null; nextOrder: 
         {stage && (
           <Button
             tone="red"
-            className="!bg-[#ffa3a3] !text-[#3b0500]"
+            className="!bg-danger-soft !text-danger-ink"
             disabled={action.pending}
             onClick={() => setConfirmDelete(true)}
           >
@@ -235,10 +235,10 @@ function ZoneEditor({ stageId }: { stageId: number }) {
           {zones.map((zone) => (
             <div
               key={zone.zoneId}
-              className="flex items-center gap-2 border-b border-[#eee] px-4 py-3 last:border-0"
+              className="flex items-center gap-2 border-b border-line px-4 py-3 last:border-0"
             >
               <input
-                className="min-w-0 flex-1 rounded-[13px] bg-[#f6f6f6] px-3 py-2 text-sm font-medium shadow-[inset_0_0_0_1px_#e6e6e6]"
+                className="min-w-0 flex-1 rounded-[13px] bg-fill px-3 py-2 text-sm font-medium shadow-[inset_0_0_0_1px_var(--color-line)]"
                 aria-label={`${zone.name} 구역 이름`}
                 maxLength={30}
                 defaultValue={zone.name}

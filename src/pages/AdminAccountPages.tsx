@@ -87,13 +87,13 @@ export function AdminAccountListPage() {
                     <Link
                       key={item.accountId}
                       to={`/admin/accounts/${item.accountId}/edit`}
-                      className="block border-b border-[#eee] p-4 last:border-0"
+                      className="block border-b border-line p-4 last:border-0"
                     >
                       <span className="flex items-center gap-1.5">
                         <strong className="min-w-0 truncate text-base">{item.name}</strong>
                         {!item.active && <Badge tone="gray">사용 중지</Badge>}
                       </span>
-                      <span className="mt-1 block text-xs font-medium text-[#6b6b6b]">
+                      <span className="mt-1 block text-xs font-medium text-sub">
                         {item.loginId} · {scopeText(item, data.schools, data.festivals)}
                       </span>
                     </Link>
@@ -103,7 +103,7 @@ export function AdminAccountListPage() {
             )
           })}
         {data && !data.accounts.length && <EmptyState>등록된 계정이 없습니다.</EmptyState>}
-        <Link to="/admin/accounts/new" className="primary-button green-gradient">
+        <Link to="/admin/accounts/new" className="primary-button bg-brand">
           계정 추가하기
         </Link>
       </div>
@@ -359,9 +359,7 @@ function AccountForm({
                 empty="이 축제에 등록된 부스가 없습니다."
               />
             )}
-            <span className="text-xs font-medium text-[#6b6b6b]">
-              고른 부스 {boothIds.length}개
-            </span>
+            <span className="text-xs font-medium text-sub">고른 부스 {boothIds.length}개</span>
           </div>
         )}
         {item && !self && (
@@ -369,7 +367,7 @@ function AccountForm({
             <label className="flex cursor-pointer items-center justify-between gap-3">
               <span>
                 <b className="block text-sm">계정 사용</b>
-                <span className="mt-1 block text-[11px] font-medium text-[#6b6b6b]">
+                <span className="mt-1 block text-[11px] font-medium text-sub">
                   끄면 로그인할 수 없고, 로그인 중이면 바로 로그아웃됩니다.
                 </span>
               </span>

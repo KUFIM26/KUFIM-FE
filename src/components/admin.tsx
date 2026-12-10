@@ -23,7 +23,7 @@ export function Field({
     <label className="form-field">
       <SectionTitle>{label}</SectionTitle>
       {children}
-      {hint && <span className="text-xs font-medium text-[#6b6b6b]">{hint}</span>}
+      {hint && <span className="text-xs font-medium text-sub">{hint}</span>}
     </label>
   )
 }
@@ -42,11 +42,11 @@ export function SaveBar({
         type="submit"
         form={form}
         disabled={pending}
-        className="!bg-[var(--brand-strong,#1d8a45)] on-brand !bg-none !text-base"
+        className="!bg-brand-strong on-brand !bg-none !text-base"
       >
         저장하기
       </Button>
-      <Button tone="gray" className="!bg-[#cfcfcf] !text-base" onClick={cancel}>
+      <Button tone="gray" className="!bg-line-strong !text-base" onClick={cancel}>
         취소하기
       </Button>
     </BottomActions>
@@ -68,7 +68,7 @@ export function CheckRow({
 }: InputHTMLAttributes<HTMLInputElement> & { children: ReactNode }) {
   const mask = `url(${reportAssets.check}) center / contain no-repeat`
   return (
-    <label className="relative flex cursor-pointer items-center gap-3 border-b border-[#eee] px-4 py-3 text-sm font-medium last:border-0">
+    <label className="relative flex cursor-pointer items-center gap-3 border-b border-line px-4 py-3 text-sm font-medium last:border-0">
       <input
         type="checkbox"
         className="peer absolute left-4 z-10 size-[22px] cursor-pointer opacity-0"
@@ -76,7 +76,7 @@ export function CheckRow({
       />
       <span
         aria-hidden
-        className="size-[22px] shrink-0 rounded-full bg-[#8b8b8b] opacity-50 transition-[background-color,opacity] peer-checked:bg-brand peer-checked:opacity-100 peer-focus-visible:outline-2"
+        className="size-[22px] shrink-0 rounded-full bg-faint opacity-50 transition-[background-color,opacity] peer-checked:bg-brand peer-checked:opacity-100 peer-focus-visible:outline-2"
         style={{ mask, WebkitMask: mask }}
       />
       {children}
@@ -159,7 +159,7 @@ export function ImageField({
           <button
             type="button"
             aria-label={`${label} 지우기`}
-            className="absolute top-2.5 right-2.5 flex size-[26px] items-center justify-center rounded-full bg-[#1a1a1a] text-sm font-bold text-white"
+            className="absolute top-2.5 right-2.5 flex size-[26px] items-center justify-center rounded-full bg-ink text-sm font-bold text-white"
             onClick={() => onChange(null)}
           >
             ×
@@ -182,11 +182,11 @@ export function ImageField({
             <circle cx="12" cy="13" r="3.2" />
           </svg>
           {pending ? '올리는 중…' : `${label} 추가`}
-          <span className="text-[11px] font-medium text-[#6b6b6b]">10MB 이하</span>
+          <span className="text-[11px] font-medium text-sub">10MB 이하</span>
           {input}
         </label>
       )}
-      {hint && <span className="text-xs font-medium text-[#6b6b6b]">{hint}</span>}
+      {hint && <span className="text-xs font-medium text-sub">{hint}</span>}
       {error && (
         <p role="alert" className="text-xs font-medium text-danger">
           {error}

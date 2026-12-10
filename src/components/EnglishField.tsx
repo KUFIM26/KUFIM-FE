@@ -69,7 +69,7 @@ export function EnglishField({
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between text-xs font-semibold text-[#6b6b6b]">
+      <div className="flex items-center justify-between text-xs font-semibold text-sub">
         <span lang="en">EN · {label}</span>
         <button
           type="button"

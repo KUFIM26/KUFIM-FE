@@ -29,14 +29,14 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function Button({
   children,
   className = '',
-  tone = 'green',
+  tone = 'brand',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'green' | 'red' | 'gray' | 'blue' }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'brand' | 'red' | 'gray' | 'blue' }) {
   const tones = {
-    green: 'green-gradient',
+    brand: 'bg-brand',
     red: 'bg-danger',
-    gray: 'bg-[#bcbcbc] !text-[#2a2a2a]',
-    blue: 'bg-[#90c4ff] !text-[#00153b]',
+    gray: 'bg-dim !text-ink',
+    blue: 'bg-info-soft !text-info-ink',
   }
   return (
     <button type="button" className={`primary-button ${tones[tone]} ${className}`} {...props}>
@@ -49,13 +49,13 @@ export function Badge({
   tone,
   children,
 }: {
-  tone: 'green' | 'gray' | 'orange'
+  tone: 'brand' | 'gray' | 'orange'
   children: ReactNode
 }) {
   const tones = {
-    green: 'report-status-RECEIVED',
+    brand: 'report-status-RECEIVED',
     gray: 'report-status-SUBMITTED',
-    orange: 'bg-[#ff8b3d]',
+    orange: 'bg-warn',
   }
   return <span className={`report-badge ${tones[tone]}`}>{children}</span>
 }
@@ -74,7 +74,7 @@ export function Tabs({
   const { t } = useTranslation()
   return (
     <div
-      className={`flex ${underline ? 'gap-[30px] border-t border-[#e5e5e5] px-[11px]' : 'gap-2'}`}
+      className={`flex ${underline ? 'gap-[30px] border-t border-line px-[11px]' : 'gap-2'}`}
       role="group"
       aria-label={t('ui.viewSelect')}
     >
@@ -86,8 +86,8 @@ export function Tabs({
           onClick={() => onChange(option.value)}
           className={
             underline
-              ? `flex min-h-9 flex-1 items-center justify-center border-b-2 text-base font-bold ${value === option.value ? 'border-brand text-brand-ink' : 'border-[#d9d9d9] text-[#464646]'}`
-              : `flex min-h-[46px] flex-1 flex-col items-center justify-center rounded-xl px-1 py-3 font-bold ${value === option.value ? 'bg-brand text-white shadow-card' : 'bg-[#e5e5e5] text-[#464646]'}`
+              ? `flex min-h-9 flex-1 items-center justify-center border-b-2 text-base font-bold ${value === option.value ? 'border-brand text-brand-ink' : 'border-line-strong text-muted'}`
+              : `flex min-h-[46px] flex-1 flex-col items-center justify-center rounded-xl px-1 py-3 font-bold ${value === option.value ? 'bg-brand text-white shadow-card' : 'bg-white text-muted ring-1 ring-line ring-inset'}`
           }
         >
           <span className={underline ? '' : 'text-lg'}>{option.label}</span>
@@ -124,7 +124,7 @@ export function Chips({
           key={option}
           aria-pressed={value === option}
           onClick={() => onChange(option)}
-          className={`shrink-0 rounded-full font-semibold ${compact ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-sm shadow-[1px_1px_1px_rgba(0,0,0,.1)]'} ${value === option ? 'bg-brand text-white' : 'bg-[#eee] text-[#383838]'}`}
+          className={`shrink-0 rounded-full font-semibold ${compact ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-sm shadow-control'} ${value === option ? 'bg-brand text-white' : 'bg-white text-muted ring-1 ring-line ring-inset'}`}
         >
           {format ? format(option) : option}
         </button>
@@ -143,7 +143,7 @@ export function EmptyState({ children }: { children?: ReactNode }) {
 export function BackToList({ to, children }: { to: string; children?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <Link to={to} className="primary-button green-gradient">
+    <Link to={to} className="primary-button bg-brand">
       {children ?? t('ui.backToList')}
     </Link>
   )
@@ -191,13 +191,13 @@ export function ConfirmDialog({
       <div className="flex justify-center gap-3">
         <Button
           tone="red"
-          className={`!min-h-10 !w-[132px] !py-2 !text-base ${admin ? '!bg-[#ffa3a3] !text-[#3b0500]' : ''}`}
+          className={`!min-h-10 !w-[132px] !py-2 !text-base ${admin ? '!bg-danger-soft !text-danger-ink' : ''}`}
           onClick={onConfirm}
         >
           {confirmLabel ?? t('ui.cancelConfirm')}
         </Button>
         <Button
-          tone={admin ? 'blue' : 'green'}
+          tone={admin ? 'blue' : 'brand'}
           className="!min-h-10 !w-[132px] !py-2 !text-base"
           onClick={onClose}
         >

@@ -160,17 +160,17 @@ function FestivalForm({
           <Card className="flex flex-col gap-3 p-4">
             <div className="flex items-center gap-2">
               <strong className="text-sm">공개 상태</strong>
-              <Badge tone={festival.isPublic ? 'green' : 'gray'}>
+              <Badge tone={festival.isPublic ? 'brand' : 'gray'}>
                 {festival.isPublic ? '공개' : '비공개'}
               </Badge>
             </div>
-            <p className="text-xs font-medium text-[#6b6b6b]">
+            <p className="text-xs font-medium text-sub">
               {festival.isPublic
                 ? '방문자가 축제 선택 화면과 주소로 이 축제를 볼 수 있습니다.'
                 : '관리자만 볼 수 있습니다. 방문자에게는 목록과 주소 모두 보이지 않습니다.'}
             </p>
             <Button
-              tone={festival.isPublic ? 'gray' : 'green'}
+              tone={festival.isPublic ? 'gray' : 'brand'}
               className="!min-h-10 !py-2 !text-base"
               disabled={action.pending}
               onClick={() => setDialog(festival.isPublic ? 'hide' : 'publish')}
@@ -341,7 +341,7 @@ function FestivalForm({
               </button>
             )}
           </Card>
-          <span className="text-xs font-medium text-[#6b6b6b]">
+          <span className="text-xs font-medium text-sub">
             버튼, 강조 글자, 선택 표시에 쓰입니다. 흰 글자가 잘 보이는 진한 색을 고르세요.
           </span>
         </div>
@@ -353,11 +353,11 @@ function FestivalForm({
             {FEATURES.map((feature) => (
               <label
                 key={feature}
-                className="flex cursor-pointer items-center justify-between gap-3 border-b border-[#eee] px-4 py-3 last:border-0"
+                className="flex cursor-pointer items-center justify-between gap-3 border-b border-line px-4 py-3 last:border-0"
               >
                 <span>
                   <strong className="block text-sm">{featureLabels[feature].name}</strong>
-                  <span className="mt-1 block text-[11px] font-medium text-[#6b6b6b]">
+                  <span className="mt-1 block text-[11px] font-medium text-sub">
                     {featureLabels[feature].description}
                   </span>
                 </span>
@@ -375,14 +375,14 @@ function FestivalForm({
               </label>
             ))}
           </Card>
-          <span className="text-xs font-medium text-[#6b6b6b]">
+          <span className="text-xs font-medium text-sub">
             끈 기능은 방문자와 관리자 메뉴에서 모두 사라집니다. 이미 쌓인 기록은 지워지지 않습니다.
           </span>
         </fieldset>
         {festival && (
           <Button
             tone="red"
-            className="!bg-[#ffa3a3] !text-[#3b0500]"
+            className="!bg-danger-soft !text-danger-ink"
             disabled={action.pending}
             onClick={() => setDialog('delete')}
           >
@@ -548,7 +548,7 @@ function RealFestivalDeleteDialog({
         {deleting ? (
           <Button
             tone="red"
-            className={`${dialogButton} !bg-[#ffa3a3] !text-[#3b0500]`}
+            className={`${dialogButton} !bg-danger-soft !text-danger-ink`}
             disabled={typed.trim() !== festival.name}
             onClick={() => {
               const name = typed.trim()
@@ -561,7 +561,7 @@ function RealFestivalDeleteDialog({
         ) : (
           <Button
             tone="red"
-            className={`${dialogButton} !bg-[#ffa3a3] !text-[#3b0500]`}
+            className={`${dialogButton} !bg-danger-soft !text-danger-ink`}
             onClick={() => setDeleting(true)}
           >
             그래도 삭제하기

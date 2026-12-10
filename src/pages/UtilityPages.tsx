@@ -15,7 +15,7 @@ export function ErrorPage() {
     <div className="app-shell px-5 py-20 text-center">
       <h1 className="text-xl font-bold">{i18n.t('misc.errorTitle')}</h1>
       <p className="mt-3 text-sm">{i18n.t('misc.errorBody')}</p>
-      <a href="/" className="primary-button green-gradient mt-6">
+      <a href="/" className="primary-button bg-brand mt-6">
         {i18n.t('misc.backHome')}
       </a>
     </div>
@@ -29,7 +29,7 @@ export function LoadingPage() {
       className="relative flex min-h-dvh items-center justify-center bg-white"
     >
       <h1 className="-translate-y-10 text-[60px] font-bold">KUFIM</h1>
-      <p className="absolute inset-x-0 bottom-3 text-center text-xs font-semibold text-[#b7b7b7]">
+      <p className="absolute inset-x-0 bottom-3 text-center text-xs font-semibold text-dim">
         © 2026. KUFIM. All rights reserved.
       </p>
       <Link to="/" className="absolute inset-0" aria-label="KUFIM 홈으로 이동" />
@@ -80,7 +80,7 @@ export function PreviewPage() {
             <Link className="rounded-full bg-brand px-3 py-2 text-xs font-bold text-white" to="/">
               사용자 홈
             </Link>
-            <Link className="rounded-full bg-[#eee] px-3 py-2 text-xs font-bold" to="/admin">
+            <Link className="rounded-full bg-line px-3 py-2 text-xs font-bold" to="/admin">
               관리자 메뉴
             </Link>
           </div>
@@ -88,7 +88,7 @@ export function PreviewPage() {
         {['사용자', '웨이팅', '관리자', '부스 운영'].map((group) => (
           <section key={group} className="flex flex-col gap-2">
             <SectionTitle>{group}</SectionTitle>
-            <Card className="divide-y divide-[#eee] overflow-hidden">
+            <Card className="divide-y divide-line overflow-hidden">
               {screens
                 .filter((s) => s.group === group)
                 .map((screen) => (

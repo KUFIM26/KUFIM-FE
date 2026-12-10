@@ -63,7 +63,7 @@ export default function MapPage() {
           ]}
         />
       </div>
-      <div className="border-b border-[#d9d9d9] px-5 py-3.5">
+      <div className="border-b border-line-strong px-5 py-3.5">
         <Chips
           options={boothCategories}
           value={category}
@@ -110,7 +110,7 @@ export default function MapPage() {
         {list && (
           <section
             aria-label={t('map.listLabel')}
-            className="absolute inset-x-0 top-[184px] bottom-0 overflow-y-auto rounded-t-xl border-t-2 border-[#d0d0d0] bg-white px-5 pb-24"
+            className="absolute inset-x-0 top-[184px] bottom-0 overflow-y-auto rounded-t-xl border-t-2 border-line-strong bg-white px-5 pb-24"
           >
             <button
               type="button"
@@ -118,9 +118,9 @@ export default function MapPage() {
               onClick={() => update('view', '')}
               className="mx-auto flex h-6 w-20 items-center justify-center"
             >
-              <span className="h-[3px] w-[51px] rounded bg-[#c2c2c2]" />
+              <span className="h-[3px] w-[51px] rounded bg-dim" />
             </button>
-            <div className="divide-y divide-[#d9d9d9]">
+            <div className="divide-y divide-line-strong">
               {items.length ? (
                 items.map((b) => <BoothRow key={b.id} booth={b} />)
               ) : (

@@ -88,7 +88,7 @@ export function LostFoundPage() {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <div className="flex items-center justify-between text-xs font-semibold text-[#6b6b6b]">
+        <div className="flex items-center justify-between text-xs font-semibold text-sub">
           <span>{data ? t('lost.count', { n: data.totalElements }) : ''}</span>
           <label className="flex cursor-pointer items-center gap-2">
             {t('lost.storedOnly')}
@@ -114,7 +114,7 @@ export function LostFoundPage() {
             <LostItemGrid items={data.content} />
           ) : (
             <EmptyState>
-              <b className="block text-sm text-[#1a1a1a]">{t('lost.emptyTitle')}</b>
+              <b className="block text-sm text-ink">{t('lost.emptyTitle')}</b>
               <span className="mt-1.5 block text-xs">{t('lost.emptyBody')}</span>
             </EmptyState>
           ))}
@@ -134,7 +134,7 @@ export function LostFoundPage() {
       </div>
       {has('REPORT') && !ended && (
         <BottomActions>
-          <Link className="primary-button green-gradient" to="/report/new?category=LOST_ITEM">
+          <Link className="primary-button bg-brand" to="/report/new?category=LOST_ITEM">
             {t('lost.reportLost')}
           </Link>
         </BottomActions>
@@ -174,7 +174,7 @@ export function LostFoundDetailPage() {
         {item === null && (
           <>
             <EmptyState>
-              <b className="block text-sm text-[#1a1a1a]">{t('lost.missingTitle')}</b>
+              <b className="block text-sm text-ink">{t('lost.missingTitle')}</b>
               <span className="mt-1.5 block text-xs">{t('lost.missingBody')}</span>
             </EmptyState>
             <BackToList to="/lost-found" />
@@ -221,7 +221,7 @@ export function LostFoundDetailPage() {
       {item && (
         <BottomActions>
           <div className="flex gap-2">
-            <Link className="primary-button green-gradient !text-base" to="/map?facility=상황실">
+            <Link className="primary-button bg-brand !text-base" to="/map?facility=상황실">
               {t('report.location')}
             </Link>
             {controlRoomTel && (

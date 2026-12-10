@@ -45,12 +45,12 @@ export function ReportLandingPage() {
           </ol>
         </Card>
         {controlRoomTel && (
-          <a className="primary-button green-gradient gap-2" href={controlRoomTel}>
+          <a className="primary-button bg-brand gap-2" href={controlRoomTel}>
             <Asset src={reportAssets.phone} />
             {t('report.call')}
           </a>
         )}
-        <Link className="primary-button green-gradient gap-2" to="/map?facility=상황실">
+        <Link className="primary-button bg-brand gap-2" to="/map?facility=상황실">
           <Asset src={reportAssets.location} />
           {t('report.location')}
         </Link>
@@ -72,7 +72,7 @@ export function ReportLandingPage() {
       </div>
       {!ended && (
         <BottomActions>
-          <Link className="primary-button green-gradient" to="/report/new">
+          <Link className="primary-button bg-brand" to="/report/new">
             {t('report.submit')}
           </Link>
         </BottomActions>
@@ -191,7 +191,7 @@ export function ReportFormPage() {
           <section className="report-field">
             <ReportHeading>{t('report.privacy')}</ReportHeading>
             <Card className="report-value">{t('report.privacyBody')}</Card>
-            <label className="relative ml-auto flex w-fit items-center justify-end gap-2 text-sm text-[#8b8b8b]">
+            <label className="relative ml-auto flex w-fit items-center justify-end gap-2 text-sm text-faint">
               <input
                 type="checkbox"
                 required
@@ -202,7 +202,7 @@ export function ReportFormPage() {
               {/* 아이콘을 마스크로 써서 체크 시 회색 → 브랜드 초록으로 채운다 */}
               <span
                 aria-hidden
-                className="size-[22px] shrink-0 rounded-full bg-[#8b8b8b] opacity-50 transition-[background-color,opacity] peer-checked:bg-brand peer-checked:opacity-100 peer-focus-visible:outline-2"
+                className="size-[22px] shrink-0 rounded-full bg-faint opacity-50 transition-[background-color,opacity] peer-checked:bg-brand peer-checked:opacity-100 peer-focus-visible:outline-2"
                 style={{
                   mask: `url(${reportAssets.check}) center / contain no-repeat`,
                   WebkitMask: `url(${reportAssets.check}) center / contain no-repeat`,
@@ -223,7 +223,7 @@ export function ReportFormPage() {
             form="report-form"
             tone="red"
             disabled={action.pending}
-            className="!bg-[#ffa3a3] !text-[#3b0500]"
+            className="!bg-danger-soft !text-danger-ink"
           >
             {action.pending ? t('report.submitting') : t('report.submit')}
           </Button>

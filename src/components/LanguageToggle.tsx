@@ -8,7 +8,7 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
     <div
       role="group"
       aria-label={t('common.switchLanguage')}
-      className={`flex shrink-0 items-center rounded-full bg-[#f3f3f3] p-0.5 text-[11px] font-bold ${className}`}
+      className={`flex shrink-0 items-center rounded-full bg-fill p-0.5 text-[11px] font-bold ${className}`}
     >
       {languages.map((language) => (
         <button
@@ -17,7 +17,7 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
           lang={language}
           aria-pressed={i18n.language === language}
           onClick={() => setLanguage(language)}
-          className={`rounded-full px-2 py-1.5 leading-none ${i18n.language === language ? 'bg-brand text-white' : 'text-[#6b6b6b]'}`}
+          className={`rounded-full px-2 py-1.5 leading-none ${i18n.language === language ? 'bg-brand text-white' : 'text-sub'}`}
         >
           {language.toUpperCase()}
         </button>

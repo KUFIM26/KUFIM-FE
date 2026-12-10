@@ -40,7 +40,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
   if (!stored)
     return (
       <div
-        className={`flex items-center justify-center bg-[var(--brand-tint-strong,#e8eee9)] p-5 text-sm text-muted ${className}`}
+        className={`flex items-center justify-center bg-brand-tint-strong p-5 text-sm text-muted ${className}`}
       >
         {t('map.none')}
       </div>
@@ -48,7 +48,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
   if (!size)
     return (
       <div
-        className={`flex items-center justify-center bg-[var(--brand-tint,#f4f7f1)] p-5 text-sm text-muted ${className}`}
+        className={`flex items-center justify-center bg-brand-tint p-5 text-sm text-muted ${className}`}
         data-map-variant={variant}
       >
         {t('map.loading')}
@@ -64,7 +64,7 @@ export function MapImage({ className = '', variant = 'map', ...props }: Props) {
     const height = `calc(${width} * ${ratio})`
     return (
       <div
-        className={`relative w-full overflow-hidden bg-[var(--brand-tint,#f4f7f1)] ${className}`}
+        className={`relative w-full overflow-hidden bg-brand-tint ${className}`}
         data-map-variant={variant}
         style={{ containerType: 'size' }}
       >
@@ -210,7 +210,7 @@ function MapCanvas({
   const size = viewport.current ? geometry() : { width: 0, height: 0 }
   return (
     <div
-      className={`relative overflow-hidden bg-[var(--brand-tint,#f4f7f1)] ${className}`}
+      className={`relative overflow-hidden bg-brand-tint ${className}`}
       data-map-variant={variant}
     >
       <div

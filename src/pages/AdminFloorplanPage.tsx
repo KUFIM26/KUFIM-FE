@@ -37,12 +37,12 @@ export function AdminFloorplanPage() {
   return (
     <Page title="지도 도면 관리" back="/admin" className="pb-28">
       <form id="floorplan-form" className="page-pad" onSubmit={submit}>
-        <p className="rounded-lg bg-[var(--brand-tint,#f0f2f0)] px-3 py-2 text-xs text-muted">
+        <p className="rounded-lg bg-brand-tint px-3 py-2 text-xs text-muted">
           부스와 시설의 위치는 도면 위의 비율(%)로 저장됩니다.
           {pins.length > 0 && (
             <>
               <br />
-              <strong className="text-[#383838]">
+              <strong className="text-muted">
                 이미 위치가 지정된 항목이 {pins.length}개 있습니다. 같은 범위와 비율의 이미지로
                 바꿔야 위치가 어긋나지 않습니다.
               </strong>

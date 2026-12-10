@@ -3,19 +3,76 @@
 
 @theme {
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* 주색: 축제마다 theme.ts가 덮어쓴다 */
   --color-brand: #116633;
   --color-on-brand: #ffffff;
   --color-brand-ink: var(--color-brand);
   --color-canvas: #fafcfa;
-  --color-ink: #111111;
-  --color-muted: #494949;
+  /* 주색에서 파생한 색. 값은 아래 :root의 기본값이거나 theme.ts가 계산한 값이다. */
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-tint-strong: var(--brand-tint-strong);
+
+  /* 글자: 진한 순서 4단계 */
+  /* 회색에는 주색을 조금 섞는다. 축제 주색이 바뀌면 회색의 색감도 같이 따라간다. */
+  --color-ink: color-mix(in srgb, var(--color-brand) 6%, #111111);
+  --color-muted: color-mix(in srgb, var(--color-brand) 10%, #494949);
+  --color-sub: color-mix(in srgb, var(--color-brand) 10%, #6b6b6b);
+  --color-faint: color-mix(in srgb, var(--color-brand) 10%, #8b8b8b);
+
+  /* 회색 면·선: 연한 순서 4단계 */
+  --color-fill: color-mix(in srgb, var(--color-brand) 3%, #f6f6f6);
+  --color-line: color-mix(in srgb, var(--color-brand) 4%, #ececec);
+  --color-line-strong: color-mix(in srgb, var(--color-brand) 5%, #d9d9d9);
+  --color-dim: color-mix(in srgb, var(--color-brand) 6%, #c2c2c2);
+
+  /* 의미색: 기본 / 연한 면(-soft) / 그 위 글자(-ink). 연한 면은 밝기를 서로 맞췄다. */
   --color-danger: #e25151;
+  --color-danger-soft: #f8cfca;
+  --color-danger-ink: #7a1a12;
+  --color-warn: #ff8b3d;
+  --color-warn-soft: #f8dcb8;
+  --color-warn-ink: #6b3a00;
+  --color-info-soft: #cfe1f7;
+  --color-info-ink: #0f3a6b;
+  /* 긍정(입장·완료)은 고정 녹색이 아니라 축제 주색 계열이다. */
+  --color-success-soft: color-mix(in srgb, var(--color-brand) 20%, white);
+  --color-success-ink: color-mix(in srgb, var(--color-brand-ink) 80%, black);
+
+  /* 혼잡도 4단계 */
+  --color-congestion-smooth: #9ec7e9;
+  --color-congestion-normal: #c8e99e;
+  --color-congestion-crowded: #ffd8a5;
+  --color-congestion-very-crowded: #ff8787;
+  --color-congestion-off: #d4d4d4;
+
   --shadow-card: 2px 2px 1px rgb(0 0 0 / 10%);
+  --shadow-control: 1px 1px 1px rgb(0 0 0 / 10%);
   --text-xs--line-height: normal;
   --text-sm--line-height: normal;
   --text-base--line-height: normal;
   --text-lg--line-height: normal;
   --text-xl--line-height: normal;
+}
+
+/* 주색 파생값의 기본(녹색). 축제 주색이 지정되면 theme.ts가 같은 이름으로 덮어쓴다. */
+:root {
+  --brand-from: #0f5b2b;
+  --brand-to: #1f9249;
+  --brand-strong: #1d8a45;
+  --brand-soft: #57aa5a;
+  --brand-tint: #f1f8f3;
+  --brand-tint-strong: #e8efea;
+  --brand-line: #a9bfb1;
+  --brand-dim: #7f9487;
+  --canvas-deep: #f5f9f5;
+  --page-bg: #edf0ee;
+  --on-brand-icon: none;
+  /* 진행 단계 배지: 접수 → 처리 중 → 완료로 갈수록 짙어진다 */
+  --status-mid: #177539;
+  --status-deep: #0b4520;
 }
 
 @layer base {
@@ -24,7 +81,7 @@
   }
   body {
     margin: 0;
-    background: var(--page-bg, #edf0ee);
+    background: var(--page-bg);
     color: #000;
     font-size: 14px;
     line-height: 1.2;
@@ -52,7 +109,7 @@
     color: inherit;
   }
   :focus-visible {
-    outline: 3px solid var(--brand-soft, #57aa5a);
+    outline: 3px solid var(--brand-soft);
     outline-offset: 3px;
   }
   input,
@@ -63,7 +120,7 @@
   }
   input::placeholder,
   textarea::placeholder {
-    color: #8b8b8b;
+    color: var(--color-faint);
   }
   input[type='time'] {
     color-scheme: light;
@@ -104,7 +161,7 @@
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: color-mix(in srgb, var(--brand-tint, #f5f8f6) 90%, transparent);
+    background: color-mix(in srgb, var(--brand-tint) 90%, transparent);
     box-shadow: 0 4px 20px rgb(0 0 0 / 6%);
   }
   .bottom-nav-selection {
@@ -127,7 +184,7 @@
     margin-right: -8px;
     gap: 0.5px;
     padding: 6px 8px 7px;
-    color: #1a1a1a;
+    color: var(--color-ink);
     font-size: 10px;
     line-height: 12px;
     font-weight: 600;
@@ -158,7 +215,7 @@
     padding: 8px 4px;
     border-radius: 13px;
     font-size: 16px;
-    box-shadow: 1px 1px 1px rgb(0 0 0 / 10%);
+    box-shadow: var(--shadow-control);
   }
   .admin-queue-page .confirm-dialog::backdrop {
     background: rgb(0 0 0 / 40%);
@@ -176,21 +233,17 @@
   .card {
     @apply rounded-xl bg-white shadow-card;
   }
-  .green-gradient {
-    background-image: linear-gradient(
-      100deg,
-      var(--brand-from, #0f5b2b) 2.57%,
-      var(--brand-to, #1f9249) 98.63%
-    );
+  .brand-gradient {
+    background-image: linear-gradient(100deg, var(--brand-from) 2.57%, var(--brand-to) 98.63%);
   }
   /* 주색 면 위의 흰 글자·흰 반투명 면·흰 아이콘은 주색이 연하면 검정으로 바뀐다. */
-  .green-gradient,
+  .brand-gradient,
   .bg-brand,
   .on-brand {
     --color-white: var(--color-on-brand);
   }
-  :is(.green-gradient, .bg-brand, .on-brand) img[src$='.svg'] {
-    filter: var(--on-brand-icon, none);
+  :is(.brand-gradient, .bg-brand, .on-brand) img[src$='.svg'] {
+    filter: var(--on-brand-icon);
   }
   /* 사진을 깐 면은 어두운 막을 덮으므로 늘 흰 글자다. */
   .on-photo {
@@ -259,7 +312,7 @@
     border: 0;
     border-radius: 12px;
     background: #fff;
-    box-shadow: 2px 2px 1px #0000001a;
+    box-shadow: var(--shadow-card);
   }
   .confirm-dialog::backdrop {
     background: rgb(0 0 0 / 50%);
@@ -300,7 +353,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .bottom-nav-material {
-    background: var(--brand-tint, #f5f8f6);
+    background: var(--brand-tint);
   }
   .bottom-nav-material,
   .bottom-nav-lens {
@@ -336,7 +389,7 @@
     min-height: 40px;
     padding: 12px;
     background: white;
-    box-shadow: 1px 1px 1px rgb(0 0 0 / 10%);
+    box-shadow: var(--shadow-control);
     font-weight: 600;
   }
   .report-control::placeholder {
@@ -361,20 +414,24 @@
     color: white;
   }
   .report-status-SUBMITTED {
-    background: #e3e3e3;
+    background: var(--color-line);
     color: black;
   }
+  /* 접수·처리 중·완료는 주색 계열이라 축제 주색을 따라간다. */
   .report-status-RECEIVED {
-    background: #12aa49;
+    background: var(--brand-strong);
+    color: var(--color-on-brand);
   }
   .report-status-IN_PROGRESS {
-    background: #177539;
+    background: var(--status-mid);
+    color: var(--color-on-brand);
   }
   .report-status-COMPLETED {
-    background: #0b4520;
+    background: var(--status-deep);
+    color: var(--color-on-brand);
   }
   .report-status-CANCELED {
-    background: #e25151;
+    background: var(--color-danger);
   }
   .report-legend {
     display: flex;
@@ -413,7 +470,7 @@
     left: 25px;
     right: 25px;
     height: 2px;
-    background: var(--brand-strong, #168c41);
+    background: var(--brand-strong);
   }
   .report-progress li {
     display: flex;
@@ -430,19 +487,19 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid var(--brand-strong, #168c41);
+    border: 2px solid var(--brand-strong);
     color: var(--color-brand-ink);
     background: white;
     font-size: 20px;
     font-weight: 700;
   }
   .report-step.is-done {
-    background: var(--brand-strong, #168c41);
+    background: var(--brand-strong);
     color: var(--color-on-brand);
   }
   .report-progress time {
     font-size: 10px;
-    color: #989898;
+    color: var(--color-faint);
     font-weight: 600;
   }
 }
@@ -459,10 +516,10 @@
 @layer components {
   /* 신고·분실물 화면은 바탕이 한 단계 더 짙다. */
   .report-page {
-    background-color: var(--canvas-deep, #f5f9f5);
+    background-color: var(--canvas-deep);
   }
   .report-page .report-value {
-    box-shadow: 1px 1px 1px rgb(0 0 0 / 10%);
+    box-shadow: var(--shadow-control);
   }
 }
 
@@ -494,7 +551,7 @@
     font-size: 12px;
   }
   .report-count-number {
-    color: #151515;
+    color: var(--color-ink);
     font-size: 30px;
     font-weight: 600;
     line-height: 36px;
@@ -538,7 +595,7 @@
   .loading-spinner {
     width: 36px;
     height: 36px;
-    border: 4px solid var(--brand-tint-strong, #e3ece6);
+    border: 4px solid var(--brand-tint-strong);
     border-top-color: var(--color-brand);
     border-radius: 50%;
     animation: loading-spin 0.8s linear infinite;
@@ -569,22 +626,23 @@
     padding-bottom: 108px;
   }
   .lost-status-STORED {
-    background: #12aa49;
+    background: var(--brand-strong);
+    color: var(--color-on-brand);
   }
   .lost-status-RETURNED {
-    background: #3a3a3a;
+    background: var(--color-muted);
   }
   .lost-thumb {
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: var(--brand-tint-strong, #e9efea);
-    color: var(--brand-dim, #7f9487);
+    background: var(--brand-tint-strong);
+    color: var(--brand-dim);
   }
   .lost-thumb.is-private {
-    background: #e4e4e4;
-    color: #7a7a7a;
+    background: var(--color-line);
+    color: var(--color-sub);
   }
   .lost-thumb > img,
   .lost-photo > img {
@@ -598,8 +656,8 @@
     height: 220px;
     overflow: hidden;
     border-radius: 12px;
-    background: var(--brand-tint-strong, #e9efea);
-    box-shadow: 1px 1px 1px rgb(0 0 0 / 10%);
+    background: var(--brand-tint-strong);
+    box-shadow: var(--shadow-control);
   }
   .lost-photo-add {
     display: flex;
@@ -609,7 +667,7 @@
     gap: 6px;
     width: 100%;
     height: 120px;
-    border: 1.5px dashed var(--brand-line, #a9bfb1);
+    border: 1.5px dashed var(--brand-line);
     border-radius: 12px;
     background: white;
     color: var(--color-brand-ink);
@@ -626,7 +684,7 @@
     flex-direction: column;
     gap: 10px;
     padding: 14px;
-    background: var(--brand-tint, #f1f8f3);
+    background: var(--brand-tint);
     box-shadow:
       inset 3px 0 0 var(--color-brand),
       1px 1px 1px rgb(0 0 0 / 10%);
@@ -639,7 +697,7 @@
     font-weight: 600;
   }
   .lost-guide dt {
-    color: #6b6b6b;
+    color: var(--color-sub);
   }
   .lost-guide ol {
     display: flex;
@@ -671,14 +729,14 @@
   }
   .lost-facts {
     padding: 4px 12px;
-    box-shadow: 1px 1px 1px rgb(0 0 0 / 10%);
+    box-shadow: var(--shadow-control);
   }
   .lost-facts > div {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 10px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--color-line);
     font-size: 13px;
   }
   .lost-facts > div:last-child {
@@ -687,7 +745,7 @@
   .lost-facts > div > span {
     flex: none;
     width: 64px;
-    color: #6b6b6b;
+    color: var(--color-sub);
     font-weight: 600;
   }
   .lost-facts > div > b {
@@ -705,7 +763,7 @@
     width: 40px;
     height: 24px;
     border-radius: 999px;
-    background: #cfcfcf;
+    background: var(--color-line-strong);
     transition: background-color 0.15s;
   }
   .lost-switch::after {
@@ -733,7 +791,7 @@
     opacity: 0.5;
   }
   .lost-dialog .report-control {
-    background: #f6f6f6;
-    box-shadow: inset 0 0 0 1px #e6e6e6;
+    background: var(--color-fill);
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 }

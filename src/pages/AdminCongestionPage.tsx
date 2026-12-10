@@ -10,10 +10,10 @@ import type { CongestionLevel, CongestionZone } from '../hooks/useCongestionApi'
 import { useTopic } from '../apis/realtime'
 
 const levels: { value: CongestionLevel; label: string; color: string }[] = [
-  { value: 'SMOOTH', label: '원활', color: '#9ec7e9' },
-  { value: 'NORMAL', label: '보통', color: '#c8e99e' },
-  { value: 'CROWDED', label: '혼잡', color: '#ffd8a5' },
-  { value: 'VERY_CROWDED', label: '매우 혼잡', color: '#ff8787' },
+  { value: 'SMOOTH', label: '원활', color: 'var(--color-congestion-smooth)' },
+  { value: 'NORMAL', label: '보통', color: 'var(--color-congestion-normal)' },
+  { value: 'CROWDED', label: '혼잡', color: 'var(--color-congestion-crowded)' },
+  { value: 'VERY_CROWDED', label: '매우 혼잡', color: 'var(--color-congestion-very-crowded)' },
 ]
 type Draft = { level: CongestionLevel | null; people: string }
 const draftOf = (zone: CongestionZone): Draft => ({
@@ -92,7 +92,7 @@ export default function AdminCongestionPage() {
   return (
     <Page title="혼잡도 관리" back="/admin" className="congestion-page pb-[108px]">
       <div
-        className="flex gap-[30px] border-b border-[#d9d9d9] px-[31px]"
+        className="flex gap-[30px] border-b border-line-strong px-[31px]"
         role="group"
         aria-label="무대 선택"
       >
@@ -106,7 +106,7 @@ export default function AdminCongestionPage() {
               setSelected(stage.stageId)
               setMessage('')
             }}
-            className={`min-h-[37px] min-w-0 flex-1 border-b-2 text-[15px] font-bold ${stageId === stage.stageId ? 'border-brand text-brand-ink' : 'border-[#d9d9d9] text-[#464646]'}`}
+            className={`min-h-[37px] min-w-0 flex-1 border-b-2 text-[15px] font-bold ${stageId === stage.stageId ? 'border-brand text-brand-ink' : 'border-line-strong text-muted'}`}
           >
             {stage.name}
           </button>
@@ -139,7 +139,7 @@ export default function AdminCongestionPage() {
                   type="button"
                   aria-label={`${zone.name} 50명 감소`}
                   onClick={() => step(-50)}
-                  className="h-10 w-[60px] shrink-0 rounded-[11px] bg-[#efefef] text-base font-bold shadow-[1px_1px_.5px_#0000001a]"
+                  className="h-10 w-[60px] shrink-0 rounded-[11px] bg-line text-base font-bold shadow-[1px_1px_.5px_#0000001a]"
                 >
                   -50
                 </button>
@@ -153,13 +153,13 @@ export default function AdminCongestionPage() {
                   placeholder="미입력"
                   value={draft.people}
                   onChange={(e) => update(zone, { people: e.target.value })}
-                  className="h-10 w-full rounded-[11px] bg-[#efefef] text-center text-base font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                  className="h-10 w-full rounded-[11px] bg-line text-center text-base font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button
                   type="button"
                   aria-label={`${zone.name} 50명 증가`}
                   onClick={() => step(50)}
-                  className="h-10 w-[60px] shrink-0 rounded-[11px] bg-[#efefef] text-base font-bold shadow-[1px_1px_.5px_#0000001a]"
+                  className="h-10 w-[60px] shrink-0 rounded-[11px] bg-line text-base font-bold shadow-[1px_1px_.5px_#0000001a]"
                 >
                   +50
                 </button>
@@ -174,9 +174,11 @@ export default function AdminCongestionPage() {
                     onClick={() => update(zone, { level: level.value })}
                     style={{
                       backgroundColor:
-                        draft.level && draft.level !== level.value ? '#CFCFCF' : level.color,
+                        draft.level && draft.level !== level.value
+                          ? 'var(--color-congestion-off)'
+                          : level.color,
                     }}
-                    className={`h-[60px] rounded-xl text-xl font-bold text-[#161616] shadow-[1px_1px_.5px_#0000001a] ${draft.level === level.value ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+                    className={`h-[60px] rounded-xl text-xl font-bold text-ink shadow-[1px_1px_.5px_#0000001a] ${draft.level === level.value ? 'ring-2 ring-brand ring-offset-2' : ''}`}
                   >
                     {level.label}
                   </button>
@@ -194,7 +196,7 @@ export default function AdminCongestionPage() {
         <Button
           disabled={action.pending || !changed.length || !!resource.error}
           onClick={save}
-          className="!min-h-12 !rounded-[13px] !bg-[var(--brand-strong,#1d8a45)] on-brand !bg-none !py-2 !text-base !font-extrabold"
+          className="!min-h-12 !rounded-[13px] !bg-brand-strong on-brand !bg-none !py-2 !text-base !font-extrabold"
         >
           {action.pending ? '저장 중…' : '저장하기'}
         </Button>
@@ -202,7 +204,7 @@ export default function AdminCongestionPage() {
           tone="gray"
           disabled={action.pending}
           onClick={() => navigate('/admin')}
-          className="!min-h-12 !rounded-[13px] !bg-[#cfcfcf] !py-2 !text-base !font-extrabold"
+          className="!min-h-12 !rounded-[13px] !bg-line-strong !py-2 !text-base !font-extrabold"
         >
           취소하기
         </Button>
