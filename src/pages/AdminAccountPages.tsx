@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../app/auth-context'
-import { roleLabels } from '../app/access'
+import { canManageAccounts, manageableRoles, roleLabels } from '../app/access'
 import { accountAdminApi, festivalAdminApi, schoolAdminApi } from '../apis/admin'
 import type {
   AdminAccountView,
@@ -19,13 +19,6 @@ import { CheckRow, Field, SaveBar, Select, Switch } from '../components/admin'
 import { RequestState } from '../components/RequestState'
 
 const PASSWORD_MIN = 12
-/** 내 역할로 만들고 고칠 수 있는 역할. 자기보다 아래 단계만 관리한다. */
-const manageableRoles: Record<AdminRole, AdminRole[]> = {
-  SUPER_ADMIN: ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'FESTIVAL_ADMIN', 'BOOTH_ADMIN'],
-  SCHOOL_ADMIN: ['FESTIVAL_ADMIN', 'BOOTH_ADMIN'],
-  FESTIVAL_ADMIN: ['BOOTH_ADMIN'],
-  BOOTH_ADMIN: [],
-}
 
 /** 계정이 맡은 범위를 한 줄로 */
 function scopeText(account: AdminAccountView, schools: AdminSchool[], festivals: AdminFestival[]) {
@@ -65,7 +58,7 @@ function useAccountData() {
 export function AdminAccountListPage() {
   const { account } = useAuth()
   const resource = useAccountData()
-  if (!account || !manageableRoles[account.role].length) return <Navigate to="/admin" replace />
+  if (!account || !canManageAccounts(account)) return <Navigate to="/admin" replace />
   const data = resource.data
   return (
     <Page title="관리자 계정 관리" back="/admin" className="pb-28">
@@ -115,7 +108,7 @@ export function AdminAccountFormPage() {
   const { account } = useAuth()
   const { accountId } = useParams()
   const resource = useAccountData()
-  if (!account || !manageableRoles[account.role].length) return <Navigate to="/admin" replace />
+  if (!account || !canManageAccounts(account)) return <Navigate to="/admin" replace />
   if (!resource.data)
     return (
       <Page title="관리자 계정" back="/admin/accounts">

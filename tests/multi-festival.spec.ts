@@ -253,6 +253,50 @@ test('booth admin goes to waiting and school admin manages the festival settings
   )
 })
 
+test('a single-festival admin opens account management from the festival menu', async ({
+  page,
+}) => {
+  const state = await mockApi(page, { loggedIn: true, role: 'FESTIVAL_ADMIN' })
+  await page.route('**/api/v1/admin/accounts', (route) =>
+    route.fulfill(
+      json([
+        {
+          accountId: 9,
+          loginId: 'booth-staff',
+          name: '부스 담당',
+          role: 'BOOTH_ADMIN',
+          active: true,
+          managedSchoolIds: [],
+          managedFestivalIds: [],
+          managedBoothIds: [7],
+        },
+      ]),
+    ),
+  )
+  // 맡은 축제가 하나뿐이면 `/admin`이 축제 메뉴로 넘어오므로 계정 관리는 이 메뉴에서 연다.
+  await page.goto('/admin')
+  await expect(page).toHaveURL(`${F}/admin`)
+  await page.getByRole('link', { name: '관리자 계정 관리' }).click()
+  await expect(page).toHaveURL('/admin/accounts')
+  await expect(page.getByRole('heading', { name: '관리자 계정 관리' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /부스 담당/ })).toContainText('부스 1개')
+  // 축제 관리자는 부스 관리자 계정만 만든다.
+  await page.getByRole('link', { name: '계정 추가하기' }).click()
+  await expect(page.getByLabel('역할').getByRole('option')).toHaveText(['부스 관리자'])
+  // 뒤로 가면 다시 축제 메뉴로 돌아온다.
+  await page.goto('/admin/accounts')
+  await page.getByRole('button', { name: '뒤로' }).click()
+  await expect(page).toHaveURL(`${F}/admin`)
+  await expect(page.getByRole('heading', { name: '관리자 메뉴' })).toBeVisible()
+  // 부스 관리자에게는 항목이 없고, 주소를 쳐도 웨이팅으로 돌아간다.
+  state.role = 'BOOTH_ADMIN'
+  await page.goto(`${F}/admin`)
+  await expect(page.getByRole('link', { name: 'QR 웨이팅 관리' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '관리자 계정 관리' })).toHaveCount(0)
+  await page.goto('/admin/accounts')
+  await expect(page).toHaveURL(`${F}/admin/waiting`)
+})
+
 test('an admin of another festival is sent back to their own scope', async ({ page }) => {
   await mockApi(page, { loggedIn: true, role: 'FESTIVAL_ADMIN' })
   await page.route('**/api/v1/admin/auth/me', (route) =>

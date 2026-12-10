@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../app/auth-context'
-import { canManageSchool, roleLabels } from '../app/access'
+import { canManageAccounts, canManageSchool, roleLabels } from '../app/access'
 import { festivalAdminApi, schoolAdminApi } from '../apis/admin'
 import type { AdminFestival } from '../apis/type'
 import { useAction, useResource } from '../hooks/useResource'
@@ -109,7 +109,7 @@ export function AdminHomePage() {
           </button>
         </Card>
         <RequestState error={action.error} />
-        {role !== 'BOOTH_ADMIN' && (
+        {canManageAccounts(account) && (
           <Card className="overflow-hidden">
             {role === 'SUPER_ADMIN' && (
               <Link to="/admin/schools" className={menuRow}>
