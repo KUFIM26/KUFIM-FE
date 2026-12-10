@@ -1,4 +1,4 @@
-import type { Account, Festival } from '../apis/type'
+import type { Account, AdminRole, Festival } from '../apis/type'
 
 type FestivalRef = Pick<Festival, 'festivalId'> & { school: { schoolId: number } }
 
@@ -19,6 +19,18 @@ export const canEnterFestivalAdmin = (account: Account | null, festival: Festiva
   canManageFestival(account, festival) ||
   (account?.role === 'BOOTH_ADMIN' &&
     account.festivals.some((f) => f.festivalId === festival.festivalId))
+
+/** 내 역할로 만들고 고칠 수 있는 역할. 자기보다 아래 단계만 관리한다. */
+export const manageableRoles: Record<AdminRole, AdminRole[]> = {
+  SUPER_ADMIN: ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'FESTIVAL_ADMIN', 'BOOTH_ADMIN'],
+  SCHOOL_ADMIN: ['FESTIVAL_ADMIN', 'BOOTH_ADMIN'],
+  FESTIVAL_ADMIN: ['BOOTH_ADMIN'],
+  BOOTH_ADMIN: [],
+}
+
+/** 관리자 계정 관리 화면(`/admin/accounts`)에 들어올 수 있는지 */
+export const canManageAccounts = (account: Account | null) =>
+  !!account && manageableRoles[account.role].length > 0
 
 export const roleLabels = {
   SUPER_ADMIN: '총관리자',

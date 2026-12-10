@@ -5,7 +5,7 @@ import { RequestState } from '../components/RequestState'
 import { localized, seoulDate } from '../apis/adapters'
 import { Link as RouterLink } from 'react-router-dom'
 import { Link } from '../router/festival-nav'
-import { canManageFestival, canManageSchool } from '../app/access'
+import { canManageAccounts, canManageFestival, canManageSchool } from '../app/access'
 import { Page } from '../components/layout'
 import { Asset, Card, SectionTitle } from '../components/ui'
 import { figmaAssets as assets } from '../data/figma-assets'
@@ -59,6 +59,10 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
             // 축제 밖의 화면이라 축제 주소를 붙이지 않는다.
             ...(canManageSchool(auth.account, festival.school.schoolId)
               ? [['축제 설정', `/admin/festivals/${festival.festivalId}/edit`, 'global']]
+              : []),
+            // 맡은 축제가 하나뿐이면 전체 관리(`/admin`)가 이 메뉴로 돌아오므로 여기서 바로 연다.
+            ...(canManageAccounts(auth.account)
+              ? [['관리자 계정 관리', '/admin/accounts', 'global']]
               : []),
             ['전체 관리', '/admin', 'global'],
           ],
