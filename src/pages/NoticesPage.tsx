@@ -42,10 +42,10 @@ function NoticeRows({
           key={item.id}
           to={admin ? `/admin/notices/${item.id}/edit` : `/notices/${item.id}`}
           onClick={() => onRead?.(item.id)}
-          className={`flex min-h-[50px] items-center gap-2 border-b border-[#eee] px-4 py-2 last:border-0 ${notifications && !read && item.unread ? 'bg-[var(--brand-soft,#57aa5a)]/15' : ''}`}
+          className={`flex min-h-[50px] items-center gap-2 border-b border-line px-4 py-2 last:border-0 ${notifications && !read && item.unread ? 'bg-brand-soft/15' : ''}`}
         >
           <span
-            className={`w-[3px] self-stretch ${notifications && (read || !item.unread) ? 'bg-[#d4d4d4]' : item.unread && !read ? 'bg-brand' : 'bg-[#383838]'}`}
+            className={`w-[3px] self-stretch ${notifications && (read || !item.unread) ? 'bg-line-strong' : item.unread && !read ? 'bg-brand' : 'bg-muted'}`}
           />
           {!read && item.unread && (
             <span className="flex size-[19px] shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
@@ -53,12 +53,12 @@ function NoticeRows({
             </span>
           )}
           <div
-            className={`min-w-0 flex-1 ${notifications && (read || !item.unread) ? 'text-[#d4d4d4]' : 'text-[#383838]'}`}
+            className={`min-w-0 flex-1 ${notifications && (read || !item.unread) ? 'text-line-strong' : 'text-muted'}`}
           >
             <h2 className="text-sm font-bold">{item.title}</h2>
             <p className="mt-1 flex items-center gap-2 text-[10px] font-medium">
               {item.date}
-              <span className="rounded-full bg-[#eee] px-1 text-[6px]">{label(item.category)}</span>
+              <span className="rounded-full bg-line px-1 text-[6px]">{label(item.category)}</span>
             </p>
           </div>
           <Asset src={assets['94:255'].imgFrame1597881180} />
@@ -100,7 +100,7 @@ export function NoticesPage({ admin = false }: { admin?: boolean }) {
       </div>
       {admin && (
         <BottomActions>
-          <Link to="/admin/notices/new" className="primary-button green-gradient">
+          <Link to="/admin/notices/new" className="primary-button bg-brand">
             공지 등록하기
           </Link>
         </BottomActions>
@@ -119,7 +119,7 @@ export function NoticeDetailPage() {
     <Page title={t('notices.detail')} back="/notices">
       <div className="page-pad !gap-3 !pt-[22px]">
         <section
-          className={`${item.category === '긴급' ? 'red-gradient' : 'green-gradient'} rounded-xl p-3.5 text-white shadow-card`}
+          className={`${item.category === '긴급' ? 'red-gradient' : 'brand-gradient'} rounded-xl p-3.5 text-white shadow-card`}
         >
           <p className="flex items-center gap-2 text-xs">
             <span className="rounded-full bg-white/45 px-2 py-px font-bold">
@@ -225,7 +225,7 @@ export function NotificationsPage() {
                 return (
                   <li
                     key={item.notificationId}
-                    className="border-b-[0.5px] border-[#d9d9d9] last:border-0"
+                    className="border-b-[0.5px] border-line-strong last:border-0"
                   >
                     <Link
                       to={to}
@@ -244,11 +244,11 @@ export function NotificationsPage() {
                           navigate(to)
                         })
                       }}
-                      className={`flex min-h-[49px] items-center gap-2.5 px-4 py-2 ${unread ? 'bg-[var(--brand-soft,#57aa5a)]/15 text-[#383838]' : 'text-[#d4d4d4]'}`}
+                      className={`flex min-h-[49px] items-center gap-2.5 px-4 py-2 ${unread ? 'bg-brand-soft/15 text-muted' : 'text-line-strong'}`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`h-[33px] w-[3px] shrink-0 ${unread ? 'bg-[#383838]' : 'bg-[#d4d4d4]'}`}
+                        className={`h-[33px] w-[3px] shrink-0 ${unread ? 'bg-muted' : 'bg-line-strong'}`}
                       />
                       {unread && (
                         <span
@@ -263,7 +263,7 @@ export function NotificationsPage() {
                         <div className="mt-1 flex items-center gap-2 text-[10px] leading-3 font-medium">
                           <time dateTime={item.createdAt}>{notificationDate(item.createdAt)}</time>
                           {unread && category && (
-                            <span className="flex h-[12.262px] items-center rounded-full bg-[#eee] px-[4.598px] text-[7.664px] font-semibold text-[#383838]">
+                            <span className="flex h-[12.262px] items-center rounded-full bg-line px-[4.598px] text-[7.664px] font-semibold text-muted">
                               {label(category)}
                             </span>
                           )}

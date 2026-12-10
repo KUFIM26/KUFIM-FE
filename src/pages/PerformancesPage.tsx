@@ -52,7 +52,7 @@ export function PerformancesPage({ admin = false }: { admin?: boolean }) {
         <BottomActions>
           <Link
             to={`/admin/performances/new?day=${day}&stage=${stage}`}
-            className="primary-button green-gradient"
+            className="primary-button bg-brand"
           >
             무대 프로그램 등록하기
           </Link>
@@ -85,11 +85,11 @@ export function PerformanceDetailPage() {
   return (
     <Page title={t('shows.detail')} back="/performances">
       <div className="page-pad !gap-3 !pt-[22px]">
-        <section className="green-gradient rounded-xl p-3.5 text-white shadow-card">
+        <section className="brand-gradient rounded-xl p-3.5 text-white shadow-card">
           <div className="mb-2 flex gap-2 text-xs font-bold">
             <span className="rounded-full bg-white/45 px-2 py-px">{label(item.kind)}</span>
             {item.status === 'now' && (
-              <span className="rounded-full bg-[#ff5d5d] px-2 py-px">LIVE</span>
+              <span className="rounded-full bg-danger px-2 py-px">LIVE</span>
             )}
           </div>
           <h2 className="text-[22px] font-bold">{item.name}</h2>

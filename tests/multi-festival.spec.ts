@@ -401,7 +401,7 @@ test('an ended festival stays readable but closes new waiting and reports', asyn
   await page.goto(F)
   await expect(page.getByRole('heading', { name: '서버 축제' })).toBeVisible()
   // 대표 이미지는 홈 상단 배너의 배경이 된다.
-  await expect(page.locator('section.green-gradient')).toHaveCSS(
+  await expect(page.locator('section.brand-gradient')).toHaveCSS(
     'background-image',
     /url\(".*\/assets\/map\.svg"\)/,
   )

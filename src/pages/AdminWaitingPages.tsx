@@ -33,7 +33,7 @@ export function AdminWaitingListPage() {
             <Link
               key={b.id}
               to={`/admin/waiting/${b.id}`}
-              className="block border-b border-[#eee] p-4 font-bold"
+              className="block border-b border-line p-4 font-bold"
             >
               {b.name}
             </Link>
@@ -78,7 +78,7 @@ export function AdminQueuePage() {
   return (
     <Page title={booth.name} back="/admin/waiting" className="admin-queue-page">
       <div className="page-pad">
-        <section className="green-gradient rounded-xl p-3.5 text-white shadow-card">
+        <section className="brand-gradient rounded-xl p-3.5 text-white shadow-card">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div className="flex flex-col gap-2">
               <FestivalMeta />
@@ -144,7 +144,7 @@ export function AdminQueuePage() {
                 <div className="flex shrink-0 flex-col items-center gap-0.5">
                   <span className="text-[8px] font-semibold">경과시간</span>
                   <span
-                    className={`flex h-8 w-[60px] items-center justify-center rounded-xl text-base font-bold ${item.status === 'CALLED' ? 'bg-[#ffbd86] text-[#3b1200]' : 'bg-[#9edda0] text-[#023504]'}`}
+                    className={`flex h-8 w-[60px] items-center justify-center rounded-xl text-base font-bold ${item.status === 'CALLED' ? 'bg-warn-soft text-warn-ink' : 'bg-success-soft text-success-ink'}`}
                   >
                     {item.elapsedMinutes}분
                   </span>
@@ -153,7 +153,7 @@ export function AdminQueuePage() {
               <div className="grid grid-cols-3 gap-2">
                 <Button
                   disabled={action.pending}
-                  className="queue-action !bg-[#9edda0] !bg-none !text-[#023504]"
+                  className="queue-action !bg-success-soft !bg-none !text-success-ink"
                   onClick={() => call(item)}
                 >
                   호출하기
@@ -173,7 +173,7 @@ export function AdminQueuePage() {
                 </Button>
                 <Button
                   tone="red"
-                  className="queue-action !bg-[#ffa3a3] !text-[#3b0500]"
+                  className="queue-action !bg-danger-soft !text-danger-ink"
                   disabled={action.pending}
                   onClick={() => setCancel(item)}
                 >
@@ -313,7 +313,7 @@ function SettingsForm({
                 type="button"
                 aria-pressed={status === value}
                 onClick={() => setStatus(value)}
-                className={`h-10 min-w-0 flex-1 rounded-[13px] text-base font-bold shadow-[1px_1px_1px_#0000001a] ${status === value ? 'bg-[#9edda0] text-[#023504]' : 'bg-[#d0d0d0] text-[#1d1d1d]'}`}
+                className={`h-10 min-w-0 flex-1 rounded-[13px] text-base font-bold shadow-control ${status === value ? 'bg-success-soft text-success-ink' : 'bg-line-strong text-ink'}`}
               >
                 {acceptingLabels[value]}
               </button>
@@ -328,7 +328,7 @@ function SettingsForm({
           <Card className="flex items-center justify-center gap-2 py-2 font-bold text-base">
             <input
               aria-label="1팀당 예상 대기 시간 (분)"
-              className="h-10 w-[109px] rounded-[13px] bg-[#efefef] text-center shadow-[1px_1px_1px_#0000001a] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              className="h-10 w-[109px] rounded-[13px] bg-line text-center shadow-control [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               name="minutes"
               type="number"
               min={1}
@@ -347,7 +347,7 @@ function SettingsForm({
           <Card className="flex items-center justify-center gap-2 py-2 font-bold text-base">
             <input
               aria-label="호출 후 자동 취소 소요 시간 (분)"
-              className="h-10 w-[109px] rounded-[13px] bg-[#efefef] text-center shadow-[1px_1px_1px_#0000001a]"
+              className="h-10 w-[109px] rounded-[13px] bg-line text-center shadow-control"
               value={initial.autoCancelMinutes}
               readOnly
               aria-readonly="true"
@@ -392,7 +392,7 @@ function SettingsForm({
               <a
                 href={qrUrl}
                 download={`booth-${boothId}-qr.png`}
-                className="flex h-8 w-[115px] items-center justify-center rounded-[13px] bg-[#90c4ff] text-sm font-bold text-[#00153b] shadow-[1px_1px_1px_#0000001a]"
+                className="flex h-8 w-[115px] items-center justify-center rounded-[13px] bg-info-soft text-sm font-bold text-info-ink shadow-control"
               >
                 PNG 저장하기
               </a>
@@ -413,7 +413,7 @@ function SettingsForm({
         </Button>
         <Button
           tone="red"
-          className="!min-h-12 !bg-[#ffa3a3] !py-2 !text-base !text-[#3b0500]"
+          className="!min-h-12 !bg-danger-soft !py-2 !text-base !text-danger-ink"
           onClick={() => navigate(back)}
         >
           취소하기

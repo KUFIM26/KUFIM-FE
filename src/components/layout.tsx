@@ -83,7 +83,7 @@ export function OpenFestivalRoute() {
     <Page title={t('misc.endedTitle')} back="/">
       <div className="page-pad">
         <div className="card p-6 text-center text-sm">{t('misc.endedBody')}</div>
-        <Link to="/" className="primary-button green-gradient">
+        <Link to="/" className="primary-button bg-brand">
           {t('misc.goHome')}
         </Link>
       </div>
@@ -101,7 +101,7 @@ export function NotFoundPage({ global = false }: { global?: boolean }) {
           <p className="text-[48px] font-bold text-brand-ink">404</p>
           <p className="mt-3 text-sm">{t('misc.notFoundBody')}</p>
         </div>
-        <Home to="/" className="primary-button green-gradient">
+        <Home to="/" className="primary-button bg-brand">
           {t('misc.goHome')}
         </Home>
       </div>
@@ -153,14 +153,14 @@ export function Header({
         <Link
           to="/notifications"
           aria-label={t('header.notifications')}
-          className={`relative flex size-9 shrink-0 ${context?.englishContent ? 'ml-2' : 'ml-auto'} items-center justify-center rounded-full bg-[#f3f3f3]`}
+          className={`relative flex size-9 shrink-0 ${context?.englishContent ? 'ml-2' : 'ml-auto'} items-center justify-center rounded-full bg-fill`}
           data-unread={unread || undefined}
         >
           <Asset src={assets['17:303'].imgAkarIconsBell} />
           {unread && (
             <span
               aria-hidden="true"
-              className="absolute top-1.5 left-6 size-[4.8px] rounded-full bg-[#ff5858]"
+              className="absolute top-1.5 left-6 size-[4.8px] rounded-full bg-danger"
             />
           )}
         </Link>
@@ -173,7 +173,7 @@ export function Header({
           type="button"
           aria-label={t('common.back')}
           onClick={goBack}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f3f3f3]"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fill"
         >
           <Asset src={backIcon ?? assets['31:385'].imgVector} className="rotate-180" />
         </button>

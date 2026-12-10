@@ -14,7 +14,7 @@ import { periodText, phaseOf } from '../data/festival-phase'
 
 // 관리자 메뉴의 줄과 같은 모양
 const menuRow =
-  'flex min-h-14 items-center justify-between border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838] last:border-0'
+  'flex min-h-14 items-center justify-between border-b border-line px-4 py-4 text-base font-bold text-muted last:border-0'
 
 /** 축제 한 줄: 관리 화면으로 들어가거나 설정을 연다. */
 export function FestivalRow({
@@ -29,7 +29,7 @@ export function FestivalRow({
   const open = festival.isPublic && !ended
   const state = !festival.isPublic ? '비공개' : ended ? '종료' : '공개'
   return (
-    <div className="flex items-center gap-2 border-b border-[#eee] p-4 last:border-0">
+    <div className="flex items-center gap-2 border-b border-line p-4 last:border-0">
       <Link
         to={festivalPath(festival.school.slug, festival.slug, '/admin')}
         className="min-w-0 flex-1"
@@ -38,16 +38,16 @@ export function FestivalRow({
         <span className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className={`size-2 shrink-0 rounded-full ${open ? 'bg-brand' : 'bg-[#c4c4c4]'}`}
+            className={`size-2 shrink-0 rounded-full ${open ? 'bg-brand' : 'bg-dim'}`}
           />
           <strong
-            className={`min-w-0 truncate text-base ${open ? 'text-brand-ink' : 'text-[#8a8a8a]'}`}
+            className={`min-w-0 truncate text-base ${open ? 'text-brand-ink' : 'text-faint'}`}
           >
             {festival.name}
           </strong>
           <span className="sr-only">{state}</span>
         </span>
-        <span className="mt-1 block pl-4 text-xs font-medium text-[#6b6b6b]">
+        <span className="mt-1 block pl-4 text-xs font-medium text-sub">
           {!festival.isPublic && '비공개 · '}
           {periodText(festival)} · /{festival.school.slug}/{festival.slug}
         </span>
@@ -55,7 +55,7 @@ export function FestivalRow({
       {editable && (
         <Link
           to={`/admin/festivals/${festival.festivalId}/edit`}
-          className="shrink-0 rounded-full bg-[#eee] px-3 py-1.5 text-xs font-bold text-[#383838]"
+          className="shrink-0 rounded-full bg-line px-3 py-1.5 text-xs font-bold text-muted"
         >
           설정
         </Link>
@@ -98,10 +98,10 @@ export function AdminHomePage() {
         <Card className="flex items-center gap-3 p-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">{account.name || '관리자'} 님</p>
-            <p className="mt-1 text-xs font-medium text-[#6b6b6b]">{roleLabels[account.role]}</p>
+            <p className="mt-1 text-xs font-medium text-sub">{roleLabels[account.role]}</p>
           </div>
           <button
-            className="shrink-0 rounded-full bg-[#1d8a45] px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="shrink-0 rounded-full bg-brand-strong on-brand px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             disabled={action.pending}
             onClick={() => void action.run(logout)}
           >

@@ -15,8 +15,8 @@ import { LanguageToggle } from '../components/LanguageToggle'
 import { ALL_FESTIVALS, festivalPath } from '../router/paths'
 import { isHexColor, isLightColor } from '../app/theme'
 
-const phaseTone: Record<Phase, 'green' | 'orange' | 'gray'> = {
-  ongoing: 'green',
+const phaseTone: Record<Phase, 'brand' | 'orange' | 'gray'> = {
+  ongoing: 'brand',
   upcoming: 'orange',
   ended: 'gray',
 }
@@ -106,7 +106,7 @@ function FestivalSections({
         {bySchool(items).map(({ school, items: group }) => (
           <div key={school.schoolId} className="flex flex-col gap-2">
             {schoolLinks && (
-              <Link to={`/${school.slug}`} className="text-sm font-bold text-[#383838]">
+              <Link to={`/${school.slug}`} className="text-sm font-bold text-muted">
                 {localized(school.name, school.nameEn)}
               </Link>
             )}

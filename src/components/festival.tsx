@@ -80,10 +80,10 @@ export function ScheduleList({ items, admin = false }: { items: Performance[]; a
         <Link
           to={admin ? `/admin/performances/${item.id}/edit` : `/performances/${item.id}`}
           key={item.id}
-          className={`flex min-h-[55px] items-center gap-3 border-b-[0.5px] border-[#d9d9d9]/70 px-4 py-2 last:border-0 ${item.status === 'now' ? 'bg-[var(--brand-soft,#57aa5a)]/15' : item.status === 'next' ? 'bg-[#ff8b3d]/15' : ''} ${item.status === 'past' ? 'text-[#d9d9d9]' : ''}`}
+          className={`flex min-h-[55px] items-center gap-3 border-b-[0.5px] border-line-strong/70 px-4 py-2 last:border-0 ${item.status === 'now' ? 'bg-brand-soft/15' : item.status === 'next' ? 'bg-warn/15' : ''} ${item.status === 'past' ? 'text-line-strong' : ''}`}
         >
           <span
-            className={`h-[39px] w-[3px] shrink-0 ${item.status === 'now' ? 'bg-[var(--brand-soft,#57aa5a)] on-brand' : item.status === 'next' ? 'bg-[#ff9955]' : 'bg-[#d9d9d9]'}`}
+            className={`h-[39px] w-[3px] shrink-0 ${item.status === 'now' ? 'bg-brand-soft on-brand' : item.status === 'next' ? 'bg-warn' : 'bg-line-strong'}`}
           />
           <span className="w-[34px] shrink-0 text-center text-xs font-semibold">{item.time}</span>
           <div className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ export function ScheduleList({ items, admin = false }: { items: Performance[]; a
           </div>
           {(item.status === 'now' || item.status === 'next') && (
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${item.status === 'now' ? 'bg-[var(--brand-soft,#57aa5a)] on-brand' : 'bg-[#ff8b3d]'}`}
+              className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${item.status === 'now' ? 'bg-brand-soft on-brand' : 'bg-warn'}`}
             >
               {item.status.toUpperCase()}
             </span>
@@ -140,19 +140,18 @@ export function PerformanceFilters({
     </div>
   )
 }
+/** 예상 대기가 이 시간 이상이면 대기현황 칩을 주의색으로 바꾼다. */
+const LONG_WAIT_MINUTES = 30
 export function WaitingNumbers({ booth }: { booth: Booth }) {
   const { t } = useTranslation()
   if (booth.teams === undefined || booth.minutes === undefined) return null
+  const chip = `min-w-11 rounded-full px-1 text-center whitespace-nowrap ${booth.minutes >= LONG_WAIT_MINUTES ? 'bg-warn-soft text-warn-ink' : 'bg-line text-muted'}`
   return (
     <div className="flex min-w-[90px] shrink-0 flex-col items-center gap-1">
       <span className="text-xs font-medium">{t('booths.queue')}</span>
-      <div className="flex gap-0.5 text-sm font-semibold text-[#8a0000]">
-        <span className="min-w-11 rounded-full bg-[#ffcccc] px-1 text-center whitespace-nowrap">
-          {t('booths.teams', { n: booth.teams })}
-        </span>
-        <span className="min-w-11 rounded-full bg-[#ffcccc] px-1 text-center whitespace-nowrap">
-          {t('booths.minutes', { n: booth.minutes })}
-        </span>
+      <div className="flex gap-0.5 text-sm font-semibold">
+        <span className={chip}>{t('booths.teams', { n: booth.teams })}</span>
+        <span className={chip}>{t('booths.minutes', { n: booth.minutes })}</span>
       </div>
     </div>
   )
@@ -226,10 +225,10 @@ export function FacilityFilters({
             type="button"
             aria-pressed={value === facility}
             onClick={() => onChange(value === facility ? '' : facility)}
-            className="flex min-w-0 flex-col items-center gap-1 rounded-md text-sm font-medium text-[#383838] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-md text-sm font-medium text-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
           >
             <span
-              className={`flex size-[30px] items-center justify-center rounded-full ${i === 3 ? (isMuted ? 'bg-[#cdcdcd]' : 'bg-[#e3d0ff]') : ''}`}
+              className={`flex size-[30px] items-center justify-center rounded-full ${i === 3 ? (isMuted ? 'bg-line-strong' : 'bg-[#e3d0ff]') : ''}`}
             >
               <Asset
                 src={iconPairs[i][isMuted ? 1 : 0]}

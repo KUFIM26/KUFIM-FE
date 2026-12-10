@@ -75,7 +75,7 @@ export function WaitingPage() {
               <h2 className="font-bold">{label(waitingLabels[active.status])}</h2>
               {active.status === 'WAITING' ? (
                 <>
-                  <p className="mt-1.5 text-[32px] font-bold text-[#0b5225]">
+                  <p className="mt-1.5 text-[32px] font-bold text-brand-ink">
                     {t('waiting.position', { n: active.position })}
                   </p>
                   <p className="text-xs">{t('waiting.eta', { n: active.estimatedWaitMinutes })}</p>
@@ -102,7 +102,7 @@ export function WaitingPage() {
           !resource.error && (
             <section
               role="status"
-              className="flex h-[201px] flex-col items-center justify-center gap-[18px] rounded-xl bg-[var(--brand-tint,#e8f5ee)] p-3"
+              className="flex h-[201px] flex-col items-center justify-center gap-[18px] rounded-xl bg-brand-tint p-3"
             >
               <Asset src="/assets/figma/waiting-empty/alarm.svg" />
               <div className="flex w-full flex-col gap-2 text-center">
@@ -139,7 +139,7 @@ export function WaitingPage() {
           </Button>
         ) : (
           !ended && (
-            <Link className="primary-button green-gradient" to="/waiting/scan">
+            <Link className="primary-button bg-brand" to="/waiting/scan">
               <Asset src="/assets/figma/waiting-empty/qr.svg" />
               {t('waiting.scan')}
             </Link>
@@ -338,7 +338,7 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
         className="registration-sheet fixed bottom-0 left-1/2 z-40 flex w-full max-w-[393px] -translate-x-1/2 flex-col overflow-hidden rounded-t-xl bg-canvas pt-2 shadow-[0_-2px_2px_rgba(0,0,0,.2)]"
         aria-label={t('waiting.sheet')}
       >
-        <div className="mx-auto mb-4 h-[3px] w-[51px] shrink-0 rounded bg-[#c2c2c2]" />
+        <div className="mx-auto mb-4 h-[3px] w-[51px] shrink-0 rounded bg-dim" />
         <div
           ref={scrollRef}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[19px]"
@@ -352,7 +352,7 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
             </div>
             <WaitingNumbers booth={booth} />
           </div>
-          <Card className="mt-3 !bg-[#f9f9f9] p-4">
+          <Card className="mt-3 !bg-fill p-4">
             <h2 className="text-sm font-bold">{t('waiting.aboutBooth')}</h2>
             <p className="mt-1.5 text-xs">{booth.description}</p>
           </Card>
@@ -408,7 +408,7 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
                   required
                   value={people}
                   onChange={(e) => setPeople(e.target.value)}
-                  className={`form-control h-10 appearance-none py-0 pr-10 ${people ? 'text-black' : 'text-[#8b8b8b]'}`}
+                  className={`form-control h-10 appearance-none py-0 pr-10 ${people ? 'text-black' : 'text-faint'}`}
                 >
                   <option value="" disabled>
                     {t('waiting.partyPlaceholder')}
@@ -435,7 +435,7 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
                 aria-expanded={privacyOpen}
                 aria-controls="privacy-details"
                 onClick={() => setPrivacyOpen((open) => !open)}
-                className="form-control flex h-10 items-center justify-between py-0 text-left text-[#8b8b8b]"
+                className="form-control flex h-10 items-center justify-between py-0 text-left text-faint"
               >
                 {t('waiting.privacyMore')}
                 <Asset
@@ -446,12 +446,12 @@ function RegistrationForm({ booth, ticket }: { booth: Booth; ticket: WaitingTick
               {privacyOpen && (
                 <p
                   id="privacy-details"
-                  className="rounded-lg bg-[var(--brand-tint,#f0f2f0)] px-3 py-2 text-xs text-muted"
+                  className="rounded-lg bg-brand-tint px-3 py-2 text-xs text-muted"
                 >
                   {t('waiting.privacyBody')}
                 </p>
               )}
-              <label className="relative ml-auto flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-[#8b8b8b]">
+              <label className="relative ml-auto flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-faint">
                 <input
                   required
                   type="checkbox"

@@ -90,18 +90,24 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
       <div className={`page-pad !pt-6 ${admin ? 'gap-5' : '!gap-3'}`}>
         {admin && (
           <Card className="flex items-center gap-3 p-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#e8e8e8]">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="#9a9a9a" aria-hidden="true">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-line">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                className="fill-faint"
+                aria-hidden="true"
+              >
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5v1H4Z" />
               </svg>
             </span>
             <div>
               <p className="text-sm font-bold">{auth.account?.name || '관리자'} 님</p>
-              <p className="mt-1 text-xs font-medium text-[#6b6b6b]">안녕하세요.</p>
+              <p className="mt-1 text-xs font-medium text-sub">안녕하세요.</p>
             </div>
             <button
-              className="ml-auto shrink-0 rounded-full bg-[var(--brand-strong,#1d8a45)] on-brand px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="ml-auto shrink-0 rounded-full bg-brand-strong on-brand px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
               disabled={action.pending}
               onClick={() => void action.run(auth.logout)}
             >
@@ -114,13 +120,13 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
           {logo ? (
             <img src={logo} alt="" className="size-10 shrink-0 rounded-xl object-cover" />
           ) : (
-            <div className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--brand-strong,#1c8944)] on-brand text-xs font-bold text-white">
+            <div className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-strong on-brand text-xs font-bold text-white">
               <span>KU</span>
               <span>FIM</span>
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#6b6b6b]">
+            <p className="text-xs font-medium text-sub">
               {localized(festival.school.name, festival.school.nameEn)}
               {!festival.isPublic && ' · 비공개'}
             </p>
@@ -132,7 +138,7 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
         </Card>
 
         {!admin && englishContent && (
-          <Card className="flex items-center justify-between px-4 py-3 text-base font-bold text-[#383838]">
+          <Card className="flex items-center justify-between px-4 py-3 text-base font-bold text-muted">
             {t('common.language')}
             <LanguageToggle />
           </Card>
@@ -149,7 +155,7 @@ export default function MenuPage({ admin = false }: { admin?: boolean }) {
                     <Row
                       key={label}
                       to={to}
-                      className="flex min-h-14 items-center justify-between border-b border-[#eee] px-4 py-4 text-base font-bold text-[#383838] last:border-0"
+                      className="flex min-h-14 items-center justify-between border-b border-line px-4 py-4 text-base font-bold text-muted last:border-0"
                     >
                       {label}
                       <Asset src={assets['94:255'].imgFrame1597881180} />

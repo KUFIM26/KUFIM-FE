@@ -53,7 +53,7 @@ export default function HomePage() {
           />
         )}
         <section
-          className={`green-gradient flex flex-col gap-2 rounded-xl bg-cover bg-center p-3.5 shadow-card ${festival.heroImageUrl ? 'on-photo' : ''}`}
+          className={`brand-gradient flex flex-col gap-2 rounded-xl bg-cover bg-center p-3.5 shadow-card ${festival.heroImageUrl ? 'on-photo' : ''}`}
           style={
             festival.heroImageUrl
               ? {

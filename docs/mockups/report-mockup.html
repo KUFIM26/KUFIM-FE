@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>긴급 신고 화면 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<style>
+  :root {
+    --brand: #116633;
+    --canvas: #fafcfa;
+    --ink: #111;
+    --muted: #494949;
+    --card-shadow: 2px 2px 1px rgb(0 0 0 / 10%);
+    --st-submitted-bg: #e3e3e3; --st-submitted-fg: #383838;
+    --st-received-bg: #1fa04f;  --st-received-fg: #fff;
+    --st-progress-bg: #116633;  --st-progress-fg: #fff;
+    --st-done-bg: #0a3a1d;      --st-done-fg: #fff;
+    --st-cancel-bg: #ffa3a3;    --st-cancel-fg: #3b0500;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px; background: #edf0ee; color: #000;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif; font-size: 14px; line-height: 1.2;
+  }
+  h1.board-title { font-size: 22px; margin: 0 0 6px; }
+  p.board-sub { margin: 0 0 32px; color: #666; font-size: 13px; line-height: 1.5; max-width: 900px; }
+  .section-label { font-size: 15px; font-weight: 700; margin: 40px 0 14px; padding: 4px 10px; display: inline-block; background: #fff; border-radius: 6px; }
+  .board { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+  .frame-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .frame-name { color: #9a9a9a; font-size: 12px; font-weight: 600; }
+  .frame-note { color: #6b6b6b; font-size: 11px; line-height: 1.5; width: 393px; }
+  .frame { position: relative; width: 393px; min-height: 852px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* App chrome */
+  .header { height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: #fff; flex: none; }
+  .header .back { width: 28px; height: 28px; border-radius: 50%; background: #f3f3f3; display: flex; align-items: center; justify-content: center; }
+  .header .back svg { transform: rotate(180deg); }
+  .header h1 { font-size: 18px; font-weight: 700; margin: 0; }
+  .surface { flex: 1; background: var(--canvas); border-radius: 12px 12px 0 0; box-shadow: 0 -1px 1px rgb(0 0 0 / 20%); }
+  .pad { display: flex; flex-direction: column; gap: 20px; padding: 20px 20px 120px; }
+  .pad.tight { gap: 12px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: var(--card-shadow); }
+  .section-title { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; margin: 0; }
+  .section-title.muted { color: #8b8b8b; font-size: 15px; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .control { width: 100%; background: #fff; border-radius: 13px; padding: 12px; font-size: 14px; font-weight: 500; box-shadow: 1px 1px 1px rgb(0 0 0 / 10%); }
+  .control.area { min-height: 100px; line-height: 1.45; }
+  .control.placeholder { color: #8b8b8b; }
+  .counter { align-self: flex-end; font-size: 11px; color: #8b8b8b; margin-top: -2px; }
+  .bottom-actions { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 20px; background: #fff; border-radius: 12px 12px 0 0; box-shadow: 0 -1px 1px rgb(0 0 0 / 20%); }
+  .btn { flex: 1; min-height: 50px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; box-shadow: var(--card-shadow); }
+  .btn.green { background-image: linear-gradient(100deg, #0f5b2b 2.57%, #1f9249 98.63%); }
+  .btn.save { background: #1d8a45; }
+  .btn.gray { background: #cfcfcf; color: #2a2a2a; }
+  .btn.soft-red { background: #ffa3a3; color: #3b0500; }
+  .btn.outline-red { background: #fff; color: #c62828; box-shadow: inset 0 0 0 1.5px #ffb3b3, var(--card-shadow); }
+  .btn.sm { min-height: 40px; font-size: 15px; border-radius: 13px; }
+
+  /* Status badge */
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .st-SUBMITTED { background: var(--st-submitted-bg); color: var(--st-submitted-fg); }
+  .st-RECEIVED { background: var(--st-received-bg); color: var(--st-received-fg); }
+  .st-IN_PROGRESS { background: var(--st-progress-bg); color: var(--st-progress-fg); }
+  .st-COMPLETED { background: var(--st-done-bg); color: var(--st-done-fg); }
+  .st-CANCELED { background: var(--st-cancel-bg); color: var(--st-cancel-fg); }
+  .badge.on-green { background: rgb(255 255 255 / 85%); color: var(--brand); }
+
+  /* Summary card (E-3 design) */
+  .summary { border-radius: 12px; padding: 14px 14px 13px; color: #fff; background-image: linear-gradient(100deg, #0f5b2b 2.57%, #1f9249 98.63%); box-shadow: var(--card-shadow); }
+  .summary .row1 { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+  .summary h2 { margin: 9px 0 8px; font-size: 18px; font-weight: 700; }
+  .summary .who { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .summary .who .bar { width: 1px; height: 11px; background: rgb(255 255 255 / 70%); }
+  .summary .contact-btn { margin-left: auto; border: 0; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 11px; font-weight: 700; background: rgb(255 255 255 / 92%); color: var(--brand); }
+  .summary .cat { margin-left: auto; font-size: 11px; font-weight: 600; opacity: .9; }
+
+  /* Progress stepper (spec: 4-step progress bar) */
+  .stepper { padding: 16px 12px 14px; }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .steps::before { content: ''; position: absolute; top: 13px; left: 12.5%; right: 12.5%; height: 3px; background: #e3e3e3; border-radius: 2px; }
+  .steps .fill { position: absolute; top: 13px; left: 12.5%; height: 3px; background: var(--brand); border-radius: 2px; }
+  .step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 1; }
+  .dot { width: 29px; height: 29px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; box-shadow: inset 0 0 0 3px #e3e3e3; color: #b5b5b5; font-size: 12px; font-weight: 700; }
+  .step.done .dot { background: var(--brand); box-shadow: none; color: #fff; }
+  .step.current .dot { background: #fff; box-shadow: inset 0 0 0 3px var(--brand), 0 0 0 5px rgb(17 102 51 / 14%); color: var(--brand); }
+  .step .lbl { font-size: 12px; font-weight: 700; color: #9a9a9a; }
+  .step.done .lbl, .step.current .lbl { color: #1a1a1a; }
+  .step .time { font-size: 10px; font-weight: 500; color: #8b8b8b; min-height: 12px; }
+  .stepper .desc { margin: 12px 4px 0; padding-top: 11px; border-top: 1px solid #eee; font-size: 12px; font-weight: 600; color: #383838; display: flex; gap: 6px; align-items: center; }
+  .stepper .desc .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); flex: none; }
+
+  .text-card { padding: 12px 12px 14px; font-size: 13px; font-weight: 500; line-height: 1.5; }
+  .memo { padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #f1f8f3; box-shadow: inset 3px 0 0 var(--brand), var(--card-shadow); }
+  .memo .meta { font-size: 11px; color: #6b6b6b; font-weight: 600; }
+  .memo p { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.5; color: #1a1a1a; }
+
+  /* Menu */
+  .menu-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 16px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 700; color: #383838; }
+  .menu-row:last-child { border: 0; }
+  .menu-row .right { display: flex; align-items: center; gap: 8px; }
+  .menu-row.new { background: #fff6f6; }
+  .count-pill { min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; background: #e25151; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* Admin dashboard */
+  .dash { border-radius: 12px; padding: 14px; color: #fff; background-image: linear-gradient(100deg, #0f5b2b 2.57%, #1f9249 98.63%); box-shadow: var(--card-shadow); }
+  .dash .meta { display: flex; align-items: center; gap: 6px; font-size: 8px; font-weight: 700; }
+  .dash .meta .day { background: rgb(255 255 255 / 50%); border-radius: 12px; padding: 1px 6px; }
+  .dash h2 { margin: 8px 0 10px; font-size: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stat { background: rgb(255 255 255 / 16%); border-radius: 10px; padding: 8px 4px; text-align: center; }
+  .stat .k { font-size: 10px; font-weight: 600; opacity: .9; }
+  .stat .v { margin-top: 4px; font-size: 18px; font-weight: 800; }
+  .stat.hot { background: #fff; color: #c62828; }
+  .chips { display: flex; gap: 8px; overflow: hidden; }
+  .chip { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #eee; color: #383838; box-shadow: 1px 1px 1px rgb(0 0 0 / 10%); }
+  .chip.on { background: var(--brand); color: #fff; }
+  .chip .n { margin-left: 4px; font-size: 11px; opacity: .8; }
+  .refresh { font-size: 11px; color: #8b8b8b; font-weight: 500; display: flex; align-items: center; gap: 5px; margin-top: -8px; }
+  .refresh .live { width: 6px; height: 6px; border-radius: 50%; background: #1fa04f; }
+  .r-card { display: flex; align-items: stretch; gap: 10px; padding: 12px 12px 12px 0; }
+  .r-card .stripe { width: 4px; border-radius: 0 3px 3px 0; flex: none; }
+  .r-card .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .r-card .top { display: flex; align-items: center; gap: 6px; }
+  .r-card .title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-card .sub { font-size: 11px; font-weight: 500; color: #6b6b6b; display: flex; gap: 6px; align-items: center; }
+  .r-card .sub .sep { width: 1px; height: 10px; background: #c9c9c9; }
+  .r-card .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: none; }
+  .r-card .side .k { font-size: 8px; font-weight: 600; }
+  .elapsed { width: 60px; height: 30px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: #9edda0; color: #023504; }
+  .elapsed.warn { background: #ffbd86; color: #3b1200; }
+  .elapsed.off { background: #eee; color: #8b8b8b; }
+
+  /* Admin status selector */
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { min-height: 44px; border: 0; border-radius: 13px; font: inherit; font-size: 15px; font-weight: 700; background: #fff; color: #383838; box-shadow: 1px 1px 1px rgb(0 0 0 / 10%), inset 0 0 0 1.5px #e3e3e3; }
+  .seg button.sel { background: var(--brand); color: #fff; box-shadow: var(--card-shadow); }
+  .seg button.cur { background: #eef7f1; color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+  .seg button:disabled { background: #f1f1f1; color: #c2c2c2; box-shadow: none; }
+  .seg-cap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: -4px; }
+  .seg-cap span { text-align: center; font-size: 10px; color: #8b8b8b; font-weight: 600; }
+  .hint { font-size: 11px; color: #6b6b6b; font-weight: 500; line-height: 1.5; display: flex; gap: 6px; }
+  .hint b { color: var(--brand); }
+  .contact-reveal { display: flex; align-items: center; justify-content: space-between; padding: 12px; }
+  .contact-reveal .num { font-size: 16px; font-weight: 800; letter-spacing: .3px; }
+  .contact-reveal .call { border: 0; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); }
+  .contact-reveal .log { font-size: 10px; color: #8b8b8b; margin-top: 3px; }
+  .toast { position: absolute; left: 20px; right: 20px; bottom: 104px; padding: 12px 14px; border-radius: 12px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.45; box-shadow: 0 4px 14px rgb(0 0 0 / 18%); }
+  .toast small { display: block; font-size: 11px; font-weight: 500; color: #b9e4c6; }
+  .cancel-banner { padding: 12px; border-radius: 12px; background: #fff1f1; color: #8a1c1c; font-size: 12px; font-weight: 600; line-height: 1.5; box-shadow: inset 3px 0 0 #e25151; }
+
+  /* Dialog */
+  .dim { position: absolute; inset: 0; background: rgb(0 0 0 / 45%); display: flex; align-items: center; justify-content: center; z-index: 5; }
+  .dialog { width: 353px; padding: 18px 14px 16px; border-radius: 12px; background: #fff; box-shadow: var(--card-shadow); text-align: center; }
+  .dialog h3 { margin: 0; font-size: 20px; font-weight: 700; }
+  .dialog .change { margin: 12px auto 0; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .dialog p { margin: 10px 0 14px; font-size: 13px; font-weight: 500; line-height: 1.5; color: #383838; }
+  .dialog .row { display: flex; justify-content: center; gap: 12px; }
+  .dialog .row .btn { flex: none; width: 132px; min-height: 40px; font-size: 16px; }
+  .ghost { opacity: .55; }
+</style>
+</head>
+<body>
+<h1 class="board-title">긴급 신고 화면 시안</h1>
+<p class="board-sub">
+  Figma 정리용 시안입니다. 사용자 화면(E)은 기존 디자인을 유지하고 상태 표시만 명세의 4단계 진행 표시줄로 바꿨습니다. 관리자 화면(R)은 기존 QR 웨이팅 관리 대시보드와 관리자 등록 화면의 스타일을 따라 새로 구성했습니다. 관리자 상태 전환은 자동 방식입니다: 상세를 열면 접수, 메모를 저장하면 처리 중, "완료 처리" 버튼으로 종결. 데이터는 모두 예시입니다.
+</p>
+
+<!-- Reusable icon defs -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 7.78 13.22"><path d="M1.48 0 0 1.554 4.807 6.611 0 11.669l1.48 1.553 6.298-6.611L1.48 0Z" fill="#333"/></symbol>
+    <symbol id="i-mega" viewBox="0 0 15 12"><path d="M4.286 10.974a1.03 1.03 0 0 1-.314.725 1.1 1.1 0 0 1-1.515 0 1.03 1.03 0 0 1-.314-.725V8.921a2.2 2.2 0 0 1-1.515-.602A2.01 2.01 0 0 1 0 6.868V4.815c0-.545.226-1.067.628-1.452a2.2 2.2 0 0 1 1.515-.601h2.143v8.212ZM11.01.054a.55.55 0 0 1 .776.459v10.657a.55.55 0 0 1-.776.459L5.357 8.92V2.762L11.01.054Zm3.398 4.478c.178.085.327.216.432.378.104.162.16.349.16.54v.783c0 .19-.055.378-.16.54a1.08 1.08 0 0 1-.432.378l-1.551.743V3.788l1.55.744Z" fill="#000"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 18 18"><rect width="18" height="18" rx="9" fill="#F1F1F1"/><path d="M7.142 4 6 5.175 9.709 9 6 12.825 7.142 14 12 9 7.142 4Z" fill="#383838"/></symbol>
+    <symbol id="i-check" viewBox="0 0 12 12"><path d="M2 6.3 4.7 9 10 3.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 16 16"><path d="M3.6 1.2 5.8 1c.3 0 .6.2.7.5l.9 2.6c.1.3 0 .6-.2.8L5.9 6.1a9.6 9.6 0 0 0 4 4l1.2-1.3c.2-.2.5-.3.8-.2l2.6.9c.3.1.5.4.5.7l-.2 2.2c0 .4-.4.7-.8.7C7.1 13.1 2.9 8.9 2.9 2c0-.4.3-.8.7-.8Z" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 14 10"><path d="M1 5h11M8.5 1.5 12 5 8.5 8.5" stroke="#383838" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ========================= 사용자 ========================= -->
+<div class="section-label">E. 긴급신고 · 상태 표시 수정안</div>
+<div class="board">
+
+  <!-- E-3 수정안: 처리 중 -->
+  <div class="frame-wrap">
+    <div class="frame-name">E-3. 신고 보기 · 진행 표시줄 적용 (처리 중)</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 내역</h1></div>
+      <div class="surface"><div class="pad tight">
+        <div class="summary">
+          <div class="row1"><span class="badge on-green">처리 중</span><span>09.30. 14:00</span><span class="cat">안전사고</span></div>
+          <h2>공연장 내부가 너무 답답해요</h2>
+          <div class="who"><span>김건국</span><span class="bar"></span><span>010-0000-0000</span></div>
+        </div>
+
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>진행 상황</h2>
+        <div class="card stepper">
+          <div class="steps">
+            <div class="fill" style="width:50%"></div>
+            <div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">신청</span><span class="time">14:00</span></div>
+            <div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">접수</span><span class="time">14:02</span></div>
+            <div class="step current"><span class="dot">3</span><span class="lbl">처리 중</span><span class="time">14:05</span></div>
+            <div class="step"><span class="dot">4</span><span class="lbl">완료</span><span class="time"></span></div>
+          </div>
+          <div class="desc"><span class="pulse"></span>신고 내용을 확인하여 조치 중입니다.</div>
+        </div>
+
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>운영진 답변</h2>
+        <div class="card memo">
+          <span class="meta">09.30. 14:05 업데이트</span>
+          <p>안전요원 2명이 공연장 뒤편으로 이동 중입니다. 앞쪽 인원은 순차적으로 뒤로 안내하겠습니다.</p>
+        </div>
+
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>발생 장소</h2>
+        <div class="card text-card">청심대 인근</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>신고 내용</h2>
+        <div class="card text-card" style="min-height:90px">공연장 내부에 사람이 너무 많아요.<br />뒤로 사람들을 보내주세요.</div>
+      </div></div>
+    </div>
+    <div class="frame-note">기존 범례(신청·접수·처리 중·완료 설명표)를 진행 표시줄로 바꿨고, 현재 단계 설명 한 줄만 남겼습니다. 단계 아래 시각은 해당 단계로 바뀐 시각입니다. "운영진 답변"은 관리자 처리 메모이며 메모가 없으면 숨깁니다.</div>
+  </div>
+
+  <!-- E-3 수정안: 신청 + 취소 -->
+  <div class="frame-wrap">
+    <div class="frame-name">E-3. 신고 보기 · 신청 상태 (취소 가능)</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 내역</h1></div>
+      <div class="surface"><div class="pad tight">
+        <div class="summary">
+          <div class="row1"><span class="badge on-green">신청</span><span>09.30. 14:00</span><span class="cat">분실물</span></div>
+          <h2>검정 카드지갑 분실</h2>
+          <div class="who"><span>김건국</span><span class="bar"></span><span>010-0000-0000</span></div>
+        </div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>진행 상황</h2>
+        <div class="card stepper">
+          <div class="steps">
+            <div class="fill" style="width:0%"></div>
+            <div class="step current"><span class="dot">1</span><span class="lbl">신청</span><span class="time">14:00</span></div>
+            <div class="step"><span class="dot">2</span><span class="lbl">접수</span><span class="time"></span></div>
+            <div class="step"><span class="dot">3</span><span class="lbl">처리 중</span><span class="time"></span></div>
+            <div class="step"><span class="dot">4</span><span class="lbl">완료</span><span class="time"></span></div>
+          </div>
+          <div class="desc"><span class="pulse"></span>신고가 신청되었습니다. 운영진 확인을 기다리고 있어요.</div>
+        </div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>발생 장소</h2>
+        <div class="card text-card">학생회관 앞 푸드트럭 줄</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>신고 내용</h2>
+        <div class="card text-card" style="min-height:90px">검정색 카드지갑을 잃어버렸어요. 학생증이 들어 있습니다.</div>
+      </div></div>
+      <div class="bottom-actions"><button class="btn outline-red">신고 취소하기</button></div>
+    </div>
+    <div class="frame-note">신청 상태일 때만 하단에 "신고 취소하기"가 보입니다. 접수 이후에는 버튼이 사라집니다.</div>
+  </div>
+
+  <!-- E-3 취소 확인 팝업 -->
+  <div class="frame-wrap">
+    <div class="frame-name">E-3. 신고 취소 확인 팝업</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 내역</h1></div>
+      <div class="surface"><div class="pad tight">
+        <div class="summary"><div class="row1"><span class="badge on-green">신청</span><span>09.30. 14:00</span></div><h2>검정 카드지갑 분실</h2><div class="who"><span>김건국</span></div></div>
+      </div></div>
+      <div class="bottom-actions"><button class="btn outline-red">신고 취소하기</button></div>
+      <div class="dim"><div class="dialog">
+        <h3>신고 취소하기</h3>
+        <p>운영진이 접수하기 전이라 취소할 수 있어요.<br />취소한 신고는 다시 되돌릴 수 없습니다.</p>
+        <div class="row"><button class="btn" style="background:#e25151">취소하기</button><button class="btn green">돌아가기</button></div>
+      </div></div>
+    </div>
+    <div class="frame-note">E-2의 "신고 중단하기" 팝업과 같은 구성입니다.</div>
+  </div>
+
+  <!-- E-1 내역 배지 -->
+  <div class="frame-wrap">
+    <div class="frame-name">E-1. 나의 신고 내역 · 취소 배지 / 빈 상태</div>
+    <div class="frame" style="min-height:520px">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고하기</h1></div>
+      <div class="surface"><div class="pad tight" style="padding-bottom:24px">
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>나의 신고 내역</h2>
+        <div class="card">
+          <div class="r-card" style="border-bottom:1px solid #eee"><span class="stripe" style="background:var(--brand)"></span><div class="body"><div class="top"><span class="badge st-IN_PROGRESS">처리 중</span><span class="title">공연장 내부가 너무 답답해요</span></div><div class="sub">09.30. 14:00</div></div><div class="side"><svg width="18" height="18"><use href="#i-chev"/></svg></div></div>
+          <div class="r-card" style="border-bottom:1px solid #eee"><span class="stripe" style="background:var(--brand)"></span><div class="body"><div class="top"><span class="badge st-COMPLETED">완료</span><span class="title">분실물 신고</span></div><div class="sub">09.30. 13:20</div></div><div class="side"><svg width="18" height="18"><use href="#i-chev"/></svg></div></div>
+          <div class="r-card"><span class="stripe" style="background:#ffa3a3"></span><div class="body ghost"><div class="top"><span class="badge st-CANCELED">취소</span><span class="title">화장실 휴지 없음</span></div><div class="sub">09.30. 12:41</div></div><div class="side"><svg width="18" height="18"><use href="#i-chev"/></svg></div></div>
+        </div>
+        <h2 class="section-title muted" style="margin-top:14px">내역이 없을 때</h2>
+        <div class="card" style="padding:28px 20px;text-align:center;font-size:13px;color:#494949;line-height:1.5">아직 보낸 신고가 없어요.<br />이 기기에서 보낸 신고만 표시됩니다.</div>
+      </div></div>
+    </div>
+    <div class="frame-note">취소 배지는 연한 빨강을 씁니다(관리자 화면의 취소 버튼 색과 동일). 취소된 항목은 흐리게 표시합니다.</div>
+  </div>
+</div>
+
+<!-- ========================= 관리자 ========================= -->
+<div class="section-label">R. 긴급 신고 관리 (관리자 · 총괄 관리자 전용)</div>
+<div class="board">
+
+  <!-- T-1 메뉴 -->
+  <div class="frame-wrap">
+    <div class="frame-name">T-1. 관리자 메뉴 · 항목 추가</div>
+    <div class="frame" style="min-height:520px">
+      <div class="header" style="padding-left:28px"><h1>관리자 메뉴</h1></div>
+      <div class="surface"><div class="pad">
+        <section class="field">
+          <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>서비스</h2>
+          <div class="card" style="overflow:hidden">
+            <div class="menu-row">행사장 지도<svg width="18" height="18"><use href="#i-chev"/></svg></div>
+            <div class="menu-row">QR 웨이팅 관리<svg width="18" height="18"><use href="#i-chev"/></svg></div>
+            <div class="menu-row">혼잡도 관리<svg width="18" height="18"><use href="#i-chev"/></svg></div>
+            <div class="menu-row new">긴급 신고 관리<span class="right"><span class="count-pill">3</span><svg width="18" height="18"><use href="#i-chev"/></svg></span></div>
+            <div class="menu-row">긴급 신고<svg width="18" height="18"><use href="#i-chev"/></svg></div>
+          </div>
+        </section>
+      </div></div>
+    </div>
+    <div class="frame-note">총괄 관리자에게만 보입니다. 빨간 숫자는 아직 접수하지 않은 "신청" 건수입니다. 기존 "긴급 신고"(사용자용)는 그대로 둡니다.</div>
+  </div>
+
+  <!-- R-1 목록 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-1. 긴급 신고 관리 · 목록</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>긴급 신고 관리</h1></div>
+      <div class="surface"><div class="pad">
+        <section class="dash">
+          <div class="meta"><span class="day">DAY 2</span><span>2026.09.30.</span><span>건국대학교 서울캠퍼스</span></div>
+          <h2>신고 처리 현황</h2>
+          <div class="stats">
+            <div class="stat hot"><div class="k">신청</div><div class="v">3</div></div>
+            <div class="stat"><div class="k">접수</div><div class="v">1</div></div>
+            <div class="stat"><div class="k">처리 중</div><div class="v">2</div></div>
+            <div class="stat"><div class="k">완료</div><div class="v">10</div></div>
+          </div>
+        </section>
+        <div class="chips">
+          <span class="chip">전체<span class="n">17</span></span>
+          <span class="chip on">신청<span class="n">3</span></span>
+          <span class="chip">접수</span><span class="chip">처리 중</span><span class="chip">완료</span>
+        </div>
+        <div class="refresh"><span class="live"></span>10초마다 자동 갱신 · 14:10 기준</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:-6px">
+          <div class="card r-card"><span class="stripe" style="background:#e25151"></span><div class="body"><div class="top"><span class="badge st-SUBMITTED">신청</span><span class="title">무대 앞 쓰러진 사람</span></div><div class="sub"><b style="color:#c62828">안전사고</b><span class="sep"></span>대운동장 메인무대 앞</div><div class="sub">09.30. 14:08 · 박*연</div></div><div class="side"><span class="k">경과시간</span><span class="elapsed">2분</span></div></div>
+          <div class="card r-card"><span class="stripe" style="background:#c9c9c9"></span><div class="body"><div class="top"><span class="badge st-SUBMITTED">신청</span><span class="title">화장실 휴지 없음</span></div><div class="sub">시설불편<span class="sep"></span>공학관 1층 남자화장실</div><div class="sub">09.30. 13:58 · 이*우</div></div><div class="side"><span class="k">경과시간</span><span class="elapsed">12분</span></div></div>
+          <div class="card r-card"><span class="stripe" style="background:#c9c9c9"></span><div class="body"><div class="top"><span class="badge st-SUBMITTED">신청</span><span class="title">검정 카드지갑 분실</span></div><div class="sub">분실물<span class="sep"></span>학생회관 앞 푸드트럭 줄</div><div class="sub">09.30. 13:41 · 김*국</div></div><div class="side"><span class="k">경과시간</span><span class="elapsed warn">29분</span></div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="frame-note">상단 카드는 QR 웨이팅 대시보드와 같은 구성입니다. 기본 탭은 "신청"입니다. 신청 카드를 눌러 상세를 열면 그 신고는 자동으로 접수됩니다. 안전사고는 왼쪽 띠와 유형 글자를 빨강으로 강조합니다. 경과시간은 20분 이상이면 주황입니다(웨이팅 호출 표시와 같은 색). 이름은 가운데를 가립니다.</div>
+  </div>
+
+  <!-- R-1 전체 탭 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-1. 긴급 신고 관리 · 전체 탭</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>긴급 신고 관리</h1></div>
+      <div class="surface"><div class="pad">
+        <div class="chips">
+          <span class="chip on">전체<span class="n">17</span></span>
+          <span class="chip">신청<span class="n">3</span></span>
+          <span class="chip">접수</span><span class="chip">처리 중</span><span class="chip">완료</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card r-card"><span class="stripe" style="background:#e25151"></span><div class="body"><div class="top"><span class="badge st-SUBMITTED">신청</span><span class="title">무대 앞 쓰러진 사람</span></div><div class="sub"><b style="color:#c62828">안전사고</b><span class="sep"></span>대운동장 메인무대 앞</div></div><div class="side"><span class="k">경과시간</span><span class="elapsed">2분</span></div></div>
+          <div class="card r-card"><span class="stripe" style="background:var(--st-received-bg)"></span><div class="body"><div class="top"><span class="badge st-RECEIVED">접수</span><span class="title">흡연구역 외 흡연</span></div><div class="sub">기타<span class="sep"></span>도서관 뒤 벤치</div></div><div class="side"><span class="k">경과시간</span><span class="elapsed">9분</span></div></div>
+          <div class="card r-card"><span class="stripe" style="background:var(--brand)"></span><div class="body"><div class="top"><span class="badge st-IN_PROGRESS">처리 중</span><span class="title">공연장 내부가 너무 답답해요</span></div><div class="sub"><b style="color:#c62828">안전사고</b><span class="sep"></span>청심대 인근</div></div><div class="side"><span class="k">경과시간</span><span class="elapsed">10분</span></div></div>
+          <div class="card r-card"><span class="stripe" style="background:var(--st-done-bg)"></span><div class="body"><div class="top"><span class="badge st-COMPLETED">완료</span><span class="title">분실물 신고</span></div><div class="sub">분실물<span class="sep"></span>상허기념도서관</div></div><div class="side"><span class="k">완료</span><span class="elapsed off">13:52</span></div></div>
+          <div class="card r-card"><span class="stripe" style="background:#ffa3a3"></span><div class="body ghost"><div class="top"><span class="badge st-CANCELED">취소</span><span class="title">화장실 휴지 없음</span></div><div class="sub">시설불편<span class="sep"></span>공학관 1층</div></div><div class="side"><span class="k">취소</span><span class="elapsed off">12:44</span></div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="frame-note">종결된 신고(완료·취소)는 경과시간 대신 종결 시각을 회색으로 보여줍니다. 취소된 신고는 "전체"와 "완료" 탭에 함께 나옵니다.</div>
+  </div>
+
+  <!-- R-2 상세: 열면 자동 접수 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-2. 신고 상세 · 열면 자동 접수</div>
+    <div class="frame" style="min-height:1000px">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 상세</h1></div>
+      <div class="surface"><div class="pad tight" style="padding-bottom:110px">
+        <div class="summary">
+          <div class="row1"><span class="badge on-green">접수</span><span>09.30. 14:08 · 2분 경과</span><span class="cat">안전사고</span></div>
+          <h2>무대 앞 쓰러진 사람</h2>
+          <div class="who"><span>박서연</span><span class="bar"></span><span>010-****-5678</span><button class="contact-btn">연락처 보기</button></div>
+        </div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>발생 장소</h2>
+        <div class="card text-card">대운동장 메인무대 앞 펜스 왼쪽</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>신고 내용</h2>
+        <div class="card text-card" style="min-height:80px">앞쪽에서 한 분이 쓰러졌어요. 주변 사람들이 부축하고 있는데 의식이 흐릿해 보여요.</div>
+        <h2 class="section-title" style="margin-top:8px"><svg width="15" height="12"><use href="#i-mega"/></svg>진행 상황</h2>
+        <div class="card stepper"><div class="steps"><div class="fill" style="width:25%"></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">신청</span><span class="time">14:08</span></div><div class="step current"><span class="dot">2</span><span class="lbl">접수</span><span class="time">14:10</span></div><div class="step"><span class="dot">3</span><span class="lbl">처리 중</span><span class="time"></span></div><div class="step"><span class="dot">4</span><span class="lbl">완료</span><span class="time"></span></div></div></div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>처리 메모</h2>
+        <div class="control area placeholder">신고자에게 보여질 안내를 입력하세요. (300자 이내)<br />반려·무효 처리 시 사유를 적어 주세요.</div>
+        <span class="counter">0 / 300</span>
+        <div class="hint"><svg width="14" height="14" style="color:var(--brand);flex:none;margin-top:1px"><use href="#i-phone"/></svg><span>메모를 저장하면 <b>처리 중</b>으로 바뀌고, 신고자에게 <b>앱 알림과 문자</b>가 발송됩니다.</span></div>
+      </div></div>
+      <div class="toast">이 신고를 접수 처리했어요.<small>신고자에게 접수 알림과 문자를 보냈습니다.</small></div>
+      <div class="bottom-actions"><button class="btn save">메모 저장</button><button class="btn" style="background:var(--st-done-bg)">완료 처리</button></div>
+    </div>
+    <div class="frame-note">신청 상태인 신고를 처음 열면 자동으로 접수로 바뀌고 하단 알림으로 알려줍니다. 상태 버튼은 없습니다. "메모 저장"은 메모가 비어 있으면 누를 수 없습니다. "완료 처리"는 메모 없이도 누를 수 있습니다.</div>
+  </div>
+
+  <!-- R-3 완료 확인 팝업 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-3. 완료 처리 확인 팝업</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 상세</h1></div>
+      <div class="surface"><div class="pad tight"><div class="summary"><div class="row1"><span class="badge on-green">처리 중</span><span>09.30. 14:00</span></div><h2>공연장 내부가 너무 답답해요</h2><div class="who"><span>김건국</span></div></div></div></div>
+      <div class="bottom-actions"><button class="btn save">메모 저장</button><button class="btn" style="background:var(--st-done-bg)">완료 처리</button></div>
+      <div class="dim"><div class="dialog">
+        <h3>완료 처리할까요?</h3>
+        <div class="change"><span class="badge st-IN_PROGRESS">처리 중</span><svg width="14" height="10"><use href="#i-arrow"/></svg><span class="badge st-COMPLETED">완료</span></div>
+        <p>신고자에게 앱 알림과 문자가 발송됩니다.<br />완료 후에는 메모와 상태를 바꿀 수 없어요.</p>
+        <div class="row"><button class="btn gray">돌아가기</button><button class="btn" style="background:var(--st-done-bg)">완료하기</button></div>
+      </div></div>
+    </div>
+    <div class="frame-note">완료는 되돌릴 수 없어서 확인 팝업을 띄웁니다. 입력 중인 메모가 있으면 완료와 함께 저장됩니다. 메모 저장은 팝업 없이 바로 처리합니다.</div>
+  </div>
+
+  <!-- R-4 처리 중 + 연락처 + 메모 저장 결과 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-4. 신고 상세 · 처리 중 / 연락처 보기</div>
+    <div class="frame" style="min-height:1000px">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 상세</h1></div>
+      <div class="surface"><div class="pad tight" style="padding-bottom:110px">
+        <div class="summary">
+          <div class="row1"><span class="badge on-green">처리 중</span><span>09.30. 14:00 · 10분 경과</span><span class="cat">안전사고</span></div>
+          <h2>공연장 내부가 너무 답답해요</h2>
+          <div class="who"><span>김건국</span></div>
+        </div>
+        <div class="card contact-reveal">
+          <div><div class="num">010-1234-5678</div><div class="log">열람 기록이 남습니다 · 총괄 관리자</div></div>
+          <button class="call">전화 걸기</button>
+        </div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>발생 장소</h2>
+        <div class="card text-card">청심대 인근</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>신고 내용</h2>
+        <div class="card text-card" style="min-height:70px">공연장 내부에 사람이 너무 많아요. 뒤로 사람들을 보내주세요.</div>
+        <h2 class="section-title" style="margin-top:8px"><svg width="15" height="12"><use href="#i-mega"/></svg>진행 상황</h2>
+        <div class="card stepper"><div class="steps"><div class="fill" style="width:50%"></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">신청</span><span class="time">14:00</span></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">접수</span><span class="time">14:02</span></div><div class="step current"><span class="dot">3</span><span class="lbl">처리 중</span><span class="time">14:05</span></div><div class="step"><span class="dot">4</span><span class="lbl">완료</span><span class="time"></span></div></div></div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>처리 메모</h2>
+        <div class="control area">안전요원 2명이 공연장 뒤편으로 이동 중입니다. 앞쪽 인원은 순차적으로 뒤로 안내하겠습니다.</div>
+        <span class="counter">52 / 300 · 마지막 수정 14:05 총괄 관리자</span>
+        <div class="hint"><svg width="14" height="14" style="color:var(--brand);flex:none;margin-top:1px"><use href="#i-phone"/></svg><span>처리 중에 메모를 고치면 신고자에게 <b>앱 알림만</b> 보냅니다. 문자는 보내지 않아요.</span></div>
+      </div></div>
+      <div class="toast">메모를 저장했어요.<small>처리 중으로 바뀌었고, 신고자에게 알림과 문자를 보냈습니다. (문자 미설정·실패 시 "문자는 발송되지 않았어요")</small></div>
+      <div class="bottom-actions"><button class="btn save">메모 저장</button><button class="btn" style="background:var(--st-done-bg)">완료 처리</button></div>
+    </div>
+    <div class="frame-note">접수 상태에서 첫 메모를 저장한 직후의 모습입니다. "연락처 보기"를 누르면 요약 카드 아래에 전체 번호와 전화 걸기 버튼이 펼쳐집니다.</div>
+  </div>
+
+  <!-- R-5 완료된 신고 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-5. 신고 상세 · 완료된 신고</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 상세</h1></div>
+      <div class="surface"><div class="pad tight">
+        <div class="summary" style="background-image:none;background:var(--st-done-bg)">
+          <div class="row1"><span class="badge on-green">완료</span><span>09.30. 13:20 · 13:52 종결</span><span class="cat">분실물</span></div>
+          <h2>분실물 신고</h2>
+          <div class="who"><span>최*진</span><span class="bar"></span><span>010-****-9031</span></div>
+        </div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>발생 장소</h2>
+        <div class="card text-card">상허기념도서관</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>신고 내용</h2>
+        <div class="card text-card" style="min-height:70px">에어팟 한쪽을 잃어버렸어요.</div>
+        <h2 class="section-title" style="margin-top:8px"><svg width="15" height="12"><use href="#i-mega"/></svg>진행 상황</h2>
+        <div class="card stepper"><div class="steps"><div class="fill" style="width:75%"></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">신청</span><span class="time">13:20</span></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">접수</span><span class="time">13:24</span></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">처리 중</span><span class="time">13:31</span></div><div class="step done"><span class="dot"><svg width="12" height="12"><use href="#i-check"/></svg></span><span class="lbl">완료</span><span class="time">13:52</span></div></div></div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>처리 메모</h2>
+        <div class="card memo"><span class="meta">13:52 총괄 관리자</span><p>상황실에서 보관 중입니다. 학생증 지참 후 찾아가세요.</p></div>
+      </div></div>
+    </div>
+    <div class="frame-note">완료된 신고는 읽기 전용입니다. 메모 입력과 하단 버튼이 없습니다.</div>
+  </div>
+
+  <!-- R-6 취소된 신고 -->
+  <div class="frame-wrap">
+    <div class="frame-name">R-6. 신고 상세 · 신고자가 취소한 신고</div>
+    <div class="frame">
+      <div class="header"><span class="back"><svg width="8" height="13"><use href="#i-back"/></svg></span><h1>신고 상세</h1></div>
+      <div class="surface"><div class="pad tight">
+        <div class="summary" style="background-image:none;background:#8b8b8b">
+          <div class="row1"><span class="badge st-CANCELED">취소</span><span>09.30. 12:41</span><span class="cat">시설불편</span></div>
+          <h2>화장실 휴지 없음</h2>
+          <div class="who"><span>이도우</span><span class="bar"></span><span>010-****-1122</span></div>
+        </div>
+        <div class="cancel-banner">신고자가 접수 전에 취소한 신고입니다. (09.30. 12:44)<br />열어도 접수로 바뀌지 않으며, 메모를 남길 수 없습니다.</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>발생 장소</h2>
+        <div class="card text-card">공학관 1층 남자화장실</div>
+        <h2 class="section-title"><svg width="15" height="12"><use href="#i-mega"/></svg>신고 내용</h2>
+        <div class="card text-card" style="min-height:70px">휴지가 다 떨어졌어요.</div>
+      </div></div>
+    </div>
+    <div class="frame-note">요약 카드를 회색으로 바꾸고 안내 띠를 둡니다. 하단 버튼이 없습니다.</div>
+  </div>
+</div>
+</body>
+</html>

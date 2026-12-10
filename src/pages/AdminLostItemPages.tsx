@@ -116,7 +116,7 @@ export function AdminLostItemListPage() {
         </section>
       </div>
       <BottomActions>
-        <Link className="primary-button green-gradient" to="/admin/lost-items/new">
+        <Link className="primary-button bg-brand" to="/admin/lost-items/new">
           습득물 등록
         </Link>
       </BottomActions>
@@ -252,7 +252,7 @@ function ItemForm({ item }: { item: AdminLostItem | null }) {
                 <button
                   type="button"
                   aria-label="사진 지우기"
-                  className="absolute top-2.5 right-2.5 flex size-[26px] items-center justify-center rounded-full bg-[#1a1a1a] text-sm font-bold text-white"
+                  className="absolute top-2.5 right-2.5 flex size-[26px] items-center justify-center rounded-full bg-ink text-sm font-bold text-white"
                   onClick={() => replacePhoto({})}
                 >
                   ×
@@ -275,7 +275,7 @@ function ItemForm({ item }: { item: AdminLostItem | null }) {
                   <circle cx="12" cy="13" r="3.2" />
                 </svg>
                 사진 추가
-                <span className="text-[11px] font-medium text-[#6b6b6b]">1장, 5MB 이하</span>
+                <span className="text-[11px] font-medium text-sub">1장, 5MB 이하</span>
                 <input
                   type="file"
                   accept={LOST_ITEM_IMAGE_TYPES.join(',')}
@@ -363,7 +363,7 @@ function ItemForm({ item }: { item: AdminLostItem | null }) {
             <label className="flex cursor-pointer items-center justify-between gap-3">
               <span>
                 <b className="block text-sm">사진 공개</b>
-                <span className="mt-1 block text-[11px] font-medium text-[#6b6b6b]">
+                <span className="mt-1 block text-[11px] font-medium text-sub">
                   신분증·카드는 자동으로 비공개 처리됩니다
                 </span>
               </span>
@@ -586,7 +586,7 @@ export function AdminLostItemDetailPage() {
                 </Link>
                 <button
                   type="button"
-                  className="text-[#c62828]"
+                  className="text-danger"
                   disabled={action.pending}
                   onClick={() => setDialog('delete')}
                 >

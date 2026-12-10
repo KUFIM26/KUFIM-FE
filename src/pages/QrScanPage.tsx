@@ -185,7 +185,7 @@ export default function QrScanPage() {
       )}
       <Link
         to="/waiting"
-        className="primary-button absolute right-5 bottom-5 left-5 !w-auto bg-[#bcbcbc] !text-[#2a2a2a]"
+        className="primary-button absolute right-5 bottom-5 left-5 !w-auto bg-dim !text-ink"
         style={{ bottom: 'max(20px, env(safe-area-inset-bottom))' }}
       >
         {t('scan.back')}
